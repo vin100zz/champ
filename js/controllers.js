@@ -1,48 +1,131 @@
 'use strict';
 
-function Joueur(nom, niveau, equipe)
-{
-  this.nom = nom;
-  this.niveau = niveau;
-  this.equipe = equipe;
-  this.buts = 0;
-}
-
-
-function MainCtrl($scope, Wfk) {
-  // competition
+function MainCtrl($scope) {
   $scope.currentView = 'competition';
+  $scope.lettres = 'ABCDEFGHIJKL'.split('');
 
-  $scope.startCompetition = function (competition) {
-    $scope.competition = COMPETITIONS[competition];
+  // Navigation : une entree d'historique par ecran, pour que le geste retour d'Android
+  // revienne a l'ecran precedent au lieu de quitter le site.
+  function afficher(vue) {
+    $scope.currentView = vue;
+    history.pushState({vue: vue}, '', '#' + vue);
+    window.scrollTo(0, 0);
+  }
+
+  history.replaceState({vue: 'competition'}, '', location.pathname + location.search);
+
+  window.addEventListener('popstate', function (event) {
+    $scope.$apply(function () {
+      var vue = event.state && event.state.vue;
+      if (!$scope.competition || !vue) {
+        vue = 'competition';
+      }
+      if (vue == 'coupe' && !$scope.coupe) {
+        vue = 'groupe';
+      }
+      $scope.currentView = vue;
+    });
+    window.scrollTo(0, 0);
+  });
+
+  $scope.retour = function () {
+    history.back();
+  }
+
+  $scope.nouvelleCompetition = function () {
+    history.go(-2);
+  }
+
+  // competition
+  $scope.startCompetition = function (cle) {
+    $scope.competition = COMPETITIONS[cle];
     $scope.groupes = tirageAuSort($scope.competition);
-    $scope.goToGroupes();
+    $scope.coupe = null;
+    $scope.allerAuGroupe(0);
+    afficher('groupe');
   }
 
   // groupes
-  $scope.setCurrentGroupe = function () {
-    $scope.currentGroupe = $scope.groupes[$scope.currentGroupeIndex];
+  $scope.allerAuGroupe = function (index) {
+    $scope.currentGroupeIndex = index;
+    $scope.currentGroupe = $scope.groupes[index];
   }
 
-  $scope.nextGroupe = function () {
-    ++$scope.currentGroupeIndex;
-    $scope.setCurrentGroupe();
+  $scope.groupesTermines = function () {
+    return !!$scope.groupes && $scope.groupes.every(g => g.termine());
   }
 
-  $scope.previousGroupe = function () {
-    --$scope.currentGroupeIndex;
-    $scope.setCurrentGroupe();
+  $scope.nbGroupesTermines = function () {
+    return $scope.groupes ? $scope.groupes.filter(g => g.termine()).length : 0;
   }
 
-  $scope.currentGroupeIndex = 0;
+  $scope.championLigue = function () {
+    if ($scope.groupes && $scope.groupes.length == 1 && $scope.groupesTermines()) {
+      return $scope.groupes[0].classement[0].equipe;
+    }
+    return null;
+  }
 
-  $scope.goToGroupes = function () {
-    $scope.currentView = 'groupe';
-    $scope.setCurrentGroupe();
+  $scope.simulate = function (groupe, match) {
+    if (match.butsDom != null) {
+      return;
+    }
+
+    var dom = match.dom;
+    var ext = match.ext;
+    var score = Score.get(dom, ext, $scope.competition);
+
+    match.butsDom = score.dom;
+    match.butsExt = score.ext;
+    match.equipeTab = score.equipeTab;
+
+    if (groupe) {
+      var statsDom = groupe.statsEquipes[dom.nom];
+      var statsExt = groupe.statsEquipes[ext.nom];
+
+      statsDom.bp += score.dom;
+      statsExt.bp += score.ext;
+      statsDom.bc += score.ext;
+      statsExt.bc += score.dom;
+
+      if (score.dom > score.ext) {
+        statsDom.v += 1;
+        statsExt.d += 1;
+      } else if (score.ext > score.dom) {
+        statsExt.v += 1;
+        statsDom.d += 1;
+      } else {
+        statsDom.n += 1;
+        statsExt.n += 1;
+      }
+
+      groupe.computeClassement();
+    }
+  }
+
+  // ne simule que les matchs pas encore joues
+  $scope.simulateAll = function (groupe) {
+    groupe.journees.forEach(j => j.forEach(m => $scope.simulate(groupe, m)));
+  }
+
+  $scope.simulerTout = function () {
+    $scope.groupes.forEach(groupe => $scope.simulateAll(groupe));
+  }
+
+  // gagnant en gras, perdant grise (rien en cas de nul)
+  $scope.classeMatch = function (match, equipe) {
+    if (match.butsDom == null || match.butsDom == match.butsExt) {
+      return '';
+    }
+    var gagnant = match.butsDom > match.butsExt ? match.dom : match.ext;
+    return gagnant == equipe ? 'gagnant' : 'perdant';
   }
 
   // tableau final
   $scope.goToTableauFinal = function () {
+    if (!$scope.groupesTermines()) {
+      return;
+    }
     if (!$scope.coupe) {
       var nbQualified = $scope.groupes.length * 2;
       var qualified = [];
@@ -52,100 +135,48 @@ function MainCtrl($scope, Wfk) {
       });
       $scope.coupe = new Coupe(qualified, $scope.competition);
     }
-    $scope.currentView = 'coupe';
+    afficher('coupe');
   }
 
-
-
-  $scope.joueursParClub = {};
-  // JOUEURS.forEach(club => {
-  //   var key = $scope.equipes.find(e => club.name.match(e.nom)).nom;
-  //   var value = club.players.map(p => new Joueur(p.name, p.rating, club.name));
-  //   $scope.joueursParClub[key] = value;
-  // });
-  
-  $scope.buteurs = [];
-  
-  $scope.nbButs = function(joueur)
-  {
-    return joueur.buts;
-  }
-  
-  $scope.simulate = function(groupe, match)
-  {	
-	  var dom = match.dom;
-	  var ext = match.ext;
-		  
-	  var score = Score.get(dom, ext, $scope.competition);
-	  
-	  match.butsDom = score.dom;
-	  match.butsExt = score.ext;
-    match.equipeTab = score.equipeTab;
-
-    if (groupe) {
-
-      var statsDom = groupe.statsEquipes[dom.nom];
-      var statsExt = groupe.statsEquipes[ext.nom];
-
-      // var joueursDom = $scope.joueursParClub[dom.nom];
-      // for (var i=0; i<score.dom; ++i) {
-      //   var buteur = Score.getButeur(joueursDom);
-      //   match.buteursDom.push(buteur.nom);
-      //   buteur.buts++;
-      // }
-
-      // var joueursExt = $scope.joueursParClub[ext.nom];
-      // for (var i=0; i<score.ext; ++i) {
-      //   var buteur = Score.getButeur(joueursExt);
-      //   match.buteursExt.push(buteur.nom);
-      //   buteur.buts++;
-      // }
-
-      refreshButeurs();
-  	  
-  	  statsDom.bp += score.dom;
-  	  statsExt.bp += score.ext;
-  	  statsDom.bc += score.ext;
-  	  statsExt.bc += score.dom;
-    
-  	  if (score.dom > score.ext)
-  	  {
-  		  statsDom.v += 1;
-  		  statsExt.d += 1;
-  	  }
-  	  else if (score.ext > score.dom)
-  	  {
-  		  statsExt.v += 1;
-  		  statsDom.d += 1;
-  	  }
-  	  else
-  	  {
-  		  statsDom.n += 1;
-  		  statsExt.n += 1;
-  	  }
-    
-      groupe.computeClassement();
+  // le tour suivant se cree tout seul quand le tour en cours est fini
+  function avancer() {
+    var tour = $scope.coupe.dernierTour();
+    if (tour.length > 1 && tourTermine(tour)) {
+      $scope.coupe.computeNextRound();
     }
   }
-  
-  $scope.simulateAll = function(groupe)
-  {
-    groupe.journees.forEach(j => j.forEach(m => $scope.simulate(groupe, m)));
+
+  $scope.simulerMatchCoupe = function (match) {
+    $scope.simulate(null, match);
+    avancer();
   }
 
-  function refreshButeurs() {
-    $scope.buteurs = [];
-    Object.values($scope.joueursParClub).forEach(joueurs => {
-      joueurs.forEach(j => {
-        if (j.buts > 0) {
-          $scope.buteurs.push(j);
-        }
-      });
+  $scope.simulerTour = function () {
+    $scope.coupe.dernierTour().forEach(match => {
+      $scope.simulate(null, match);
+      if (match.matchRetour) {
+        $scope.simulate(null, match.matchRetour);
+      }
     });
+    avancer();
   }
 
+  $scope.nomDuTour = function (round) {
+    return {16: 'Seizièmes de finale', 8: 'Huitièmes de finale', 4: 'Quarts de finale', 2: 'Demi-finales', 1: 'Finale'}[round.length];
+  }
 
- 
+  $scope.champion = function () {
+    return $scope.coupe ? $scope.coupe.champion() : null;
+  }
+
+  // qualifie en gras, elimine grise, une fois la confrontation jouee
+  $scope.classeCoupe = function (confrontation, equipe) {
+    var q = qualifie(confrontation);
+    return q ? (q == equipe ? 'gagnant' : 'perdant') : '';
+  }
+
+  // "t.a.b." a cote de l'equipe qualifiee aux tirs au but
+  $scope.tab = function (confrontation, equipe) {
+    return auxTab(confrontation) && qualifie(confrontation) == equipe;
+  }
 }
-
-

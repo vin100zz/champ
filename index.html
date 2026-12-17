@@ -1,28 +1,175 @@
 <!doctype html>
-<html lang="en" ng-app="wfk">
+<html lang="fr" ng-app>
 
 <head>
   <meta charset="utf-8">
-  <title ng:bind-template="{{titre_site}}"></title>
+  <title>Simulateur foot</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="css/bootstrap.css">
+  <meta name="theme-color" content="#4D4D70">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icone-192.png">
   <link rel="stylesheet" href="css/freakflags.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="js/bom.js"></script>
-  <script src="_joueurs/data.js"></script>
   <script src="_joueurs/dataEquipes.js"></script>
-  <script src="lib/angular/angular.js"></script>
-  <script src="js/app.js"></script>
+  <script src="lib/angular/angular.min.js"></script>
   <script src="js/controllers.js"></script>
-  <script src="js/filters.js"></script>
-  <script src="js/services.js"></script>
-  <script src="js/directives.js"></script>
-  <script src="lib/angular/angular-resource.js"></script>
+  <script>
+    // hors ligne : voir sw.js
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
 </head>
 
-<body>
-	
-  <div ng-view></div>
+<body ng-controller="MainCtrl" ng-cloak>
+
+<!-- Choix de la competition -->
+<section ng-show="currentView == 'competition'" class="vue">
+  <header class="entete"><h1>Compétition</h1></header>
+  <div class="competitions">
+    <button ng-click="startCompetition('worldCup')" class="competition-choice worldcup">Coupe du Monde</button>
+    <button ng-click="startCompetition('euro')" class="competition-choice euro">Euro</button>
+    <button ng-click="startCompetition('c1')" class="competition-choice c1">Ligue des Champions</button>
+    <button ng-click="startCompetition('ligue1')" class="competition-choice ligue1">Ligue 1</button>
+  </div>
+</section>
+
+<!-- Groupes (ou championnat) -->
+<section ng-show="currentView == 'groupe'" class="vue">
+  <header class="entete">
+    <button ng-click="retour()" class="retour" aria-label="Retour">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1>{{competition.nom}}</h1>
+  </header>
+
+  <nav ng-show="groupes.length > 1" class="onglets" aria-label="Groupes">
+    <button ng-repeat="g in groupes" ng-click="allerAuGroupe($index)"
+            ng-class="{actif: $index == currentGroupeIndex, fini: g.termine()}">{{lettres[$index]}}</button>
+  </nav>
+
+  <div class="contenu">
+    <div ng-show="championLigue()" class="champion">
+      <span>{{competition.titreChampion}}</span>
+      <strong>{{championLigue().nom}}</strong>
+    </div>
+
+    <table class="classement">
+      <tr><th>#</th><th class="nom">Équipe</th><th>Pts</th><th>J</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th><th>GA</th></tr>
+      <tr ng-repeat="stat in currentGroupe.classement" ng-class="{qualifie: groupes.length > 1 && $index < 2}">
+        <td>{{$index+1}}</td>
+        <td class="nom">
+          <span ng-show="stat.equipe.flag" class="fflag fflag-{{stat.equipe.flag}} ff-lg"></span>
+          <span ng-show="stat.equipe.maillot" class="maillot" ng-style="{background: stat.equipe.maillot}"></span>
+          {{stat.equipe.nom}}
+        </td>
+        <td class="pts">{{stat.v*3 + stat.n}}</td>
+        <td>{{stat.v + stat.n + stat.d}}</td>
+        <td>{{stat.v}}</td>
+        <td>{{stat.n}}</td>
+        <td>{{stat.d}}</td>
+        <td>{{stat.bp}}</td>
+        <td>{{stat.bc}}</td>
+        <td><span ng-show="stat.bp-stat.bc > 0">+</span>{{stat.bp-stat.bc}}</td>
+      </tr>
+    </table>
+
+    <div ng-repeat="journee in currentGroupe.journees" class="journee">
+      <h2 class="journee-name">Journée {{$index+1}}</h2>
+      <button ng-repeat="match in journee" ng-click="simulate(currentGroupe, match)" ng-disabled="match.butsDom != null" class="match">
+        <span class="equipe equipe-dom" ng-class="classeMatch(match, match.dom)">
+          <span class="nom-equipe">{{match.dom.nom}}</span>
+          <span ng-show="match.dom.flag" class="fflag fflag-{{match.dom.flag}} ff-lg"></span>
+          <span ng-show="match.dom.maillot" class="maillot" ng-style="{background: match.dom.maillot}"></span>
+        </span>
+        <span ng-show="match.butsDom != null" class="score">{{match.butsDom}} – {{match.butsExt}}</span>
+        <span ng-show="match.butsDom == null" class="score jouer">Jouer</span>
+        <span class="equipe equipe-ext" ng-class="classeMatch(match, match.ext)">
+          <span ng-show="match.ext.flag" class="fflag fflag-{{match.ext.flag}} ff-lg"></span>
+          <span ng-show="match.ext.maillot" class="maillot" ng-style="{background: match.ext.maillot}"></span>
+          <span class="nom-equipe">{{match.ext.nom}}</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <footer class="actions">
+    <button ng-show="groupes.length > 1" ng-click="simulateAll(currentGroupe)" ng-disabled="currentGroupe.termine()">Simuler {{lettres[currentGroupeIndex]}}</button>
+    <button ng-click="simulerTout()" ng-disabled="groupesTermines()">Tout simuler</button>
+    <button ng-show="groupes.length > 1" ng-click="goToTableauFinal()" ng-disabled="!groupesTermines()" class="principal">
+      Phase finale <small ng-hide="groupesTermines()">{{nbGroupesTermines()}}/{{groupes.length}}</small>
+    </button>
+  </footer>
+</section>
+
+<!-- Phase finale -->
+<section ng-show="currentView == 'coupe'" class="vue">
+  <header class="entete">
+    <button ng-click="retour()" class="retour" aria-label="Retour">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1>Phase finale</h1>
+  </header>
+
+  <div class="contenu">
+    <div ng-repeat="round in coupe.rounds" class="journee">
+      <h2 class="journee-name">{{nomDuTour(round)}}</h2>
+      <div ng-repeat="match in round" class="confrontation">
+
+        <button ng-click="simulerMatchCoupe(match)" ng-disabled="match.butsDom != null" class="match">
+          <span class="equipe equipe-dom" ng-class="classeCoupe(match, match.dom)">
+            <small ng-show="!match.matchRetour && tab(match, match.dom)" class="tab">t.a.b.</small>
+            <span class="nom-equipe">{{match.dom.nom}}</span>
+            <span ng-show="match.dom.flag" class="fflag fflag-{{match.dom.flag}} ff-lg"></span>
+            <span ng-show="match.dom.maillot" class="maillot" ng-style="{background: match.dom.maillot}"></span>
+          </span>
+          <span ng-show="match.butsDom != null" class="score">{{match.butsDom}} – {{match.butsExt}}</span>
+          <span ng-show="match.butsDom == null" class="score jouer">Jouer</span>
+          <span class="equipe equipe-ext" ng-class="classeCoupe(match, match.ext)">
+            <span ng-show="match.ext.flag" class="fflag fflag-{{match.ext.flag}} ff-lg"></span>
+            <span ng-show="match.ext.maillot" class="maillot" ng-style="{background: match.ext.maillot}"></span>
+            <span class="nom-equipe">{{match.ext.nom}}</span>
+            <small ng-show="!match.matchRetour && tab(match, match.ext)" class="tab">t.a.b.</small>
+          </span>
+        </button>
+
+        <button ng-show="match.matchRetour" ng-click="simulerMatchCoupe(match.matchRetour)" ng-disabled="match.matchRetour.butsDom != null" class="match">
+          <span class="equipe equipe-dom" ng-class="classeCoupe(match, match.matchRetour.dom)">
+            <small ng-show="tab(match, match.matchRetour.dom)" class="tab">t.a.b.</small>
+            <span class="nom-equipe">{{match.matchRetour.dom.nom}}</span>
+            <span ng-show="match.matchRetour.dom.flag" class="fflag fflag-{{match.matchRetour.dom.flag}} ff-lg"></span>
+            <span ng-show="match.matchRetour.dom.maillot" class="maillot" ng-style="{background: match.matchRetour.dom.maillot}"></span>
+          </span>
+          <span ng-show="match.matchRetour.butsDom != null" class="score">{{match.matchRetour.butsDom}} – {{match.matchRetour.butsExt}}</span>
+          <span ng-show="match.matchRetour.butsDom == null" class="score jouer">Jouer</span>
+          <span class="equipe equipe-ext" ng-class="classeCoupe(match, match.matchRetour.ext)">
+            <span ng-show="match.matchRetour.ext.flag" class="fflag fflag-{{match.matchRetour.ext.flag}} ff-lg"></span>
+            <span ng-show="match.matchRetour.ext.maillot" class="maillot" ng-style="{background: match.matchRetour.ext.maillot}"></span>
+            <span class="nom-equipe">{{match.matchRetour.ext.nom}}</span>
+            <small ng-show="tab(match, match.matchRetour.ext)" class="tab">t.a.b.</small>
+          </span>
+        </button>
+
+      </div>
+    </div>
+
+    <div ng-show="champion()" class="champion">
+      <span>{{competition.titreChampion}}</span>
+      <strong>
+        <span ng-show="champion().flag" class="fflag fflag-{{champion().flag}} ff-lg"></span>
+        <span ng-show="champion().maillot" class="maillot" ng-style="{background: champion().maillot}"></span>
+        {{champion().nom}}
+      </strong>
+    </div>
+  </div>
+
+  <footer class="actions">
+    <button ng-hide="champion()" ng-click="simulerTour()" class="principal">Simuler le tour</button>
+    <button ng-show="champion()" ng-click="nouvelleCompetition()" class="principal">Nouvelle compétition</button>
+  </footer>
+</section>
 
 </body>
 

@@ -1,49 +1,106 @@
-html, body, body > div, body > div > div {
-  height: 100%;
-  padding: 0;
-  margin: 0;
-}
-body {
-  background: #7272A7;
-  color: white;
-  box-sizing: border-box;
-}
-ul {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-}
-button {
-  padding: 0;
-  background: none;
-  border: none;
-  color: #aaa;
-  font-size: 80%;
-}
+/* Base */
 * {
   box-sizing: border-box;
 }
-.fflag.ff-lg {
-  zoom: 60%;
-  margin: 0 10px;
+html, body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #6E6EA3;
+  color: white;
+  font: 15px/1.3 system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2 {
+  margin: 0;
+}
+table {
+  border-collapse: collapse;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid gold;
+  outline-offset: -3px;
+}
+[ng-cloak] {
+  display: none;
 }
 
-/* Competition */
+/* Ecran : contenu, puis barre d'actions collee en bas */
+.vue {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.contenu {
+  flex: 1;
+}
+
+/* En-tete */
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 0 6px;
+  background: #4D4D70;
+}
+.entete h1 {
+  padding-left: 10px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.retour + h1 {
+  padding-left: 0;
+}
+.retour {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+.retour svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Choix de la competition */
 .competitions {
-  padding: 20px;
+  display: grid;
+  gap: 14px;
+  padding: 20px 16px;
 }
 .competition-choice {
   position: relative;
-  margin-bottom: 20px;
-  padding: 20px 20px 20px 60px;
+  min-height: 64px;
+  padding: 0 20px 0 68px;
+  border-radius: 14px;
   background: #646491;
-  font-size: 120%;
+  font-size: 18px;
+  text-align: left;
 }
 .competition-choice:before {
   content: '';
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 12px;
+  left: 14px;
   width: 40px;
   height: 40px;
   background-size: cover;
@@ -62,119 +119,214 @@ button {
   background-image: url(ligue1.png);
 }
 
-
-/* Groupe */
-.groupe {
-  position: relative;
-  margin-bottom: 20px;
-}
-.group-name {
-  text-align: center;
-  padding: 10px;
-  font-size: 120%;
-  font-weight: bold;
-  background: #333;
-  color: silver;
-}
-
-.simulate-all {
-  float: left;
-}
-.go-to {
-  float: right;
-}
-
-/* Journees */
-.journees {
-  height: calc(100% - 200px);
-  overflow-y: auto;
-  resize: vertical;
-}
-.journee {
-  margin-bottom: 10px;
-}
-.journee-name {
-  padding: 5px;
+/* Onglets des groupes */
+.onglets {
+  display: flex;
+  gap: 5px;
+  padding: 0 10px 10px;
   background: #4D4D70;
-  color: gold;
 }
-
-/* Match */
-.match:nth-child(even) {
+.onglets button {
+  position: relative;
+  flex: 1 0 36px;
+  max-width: 52px;
+  height: 44px;
+  border-radius: 22px;
   background: #646491;
+  font-size: 17px;
+  font-weight: 600;
 }
-.match > * {
-  display: inline-block;
+.onglets .actif {
+  background: gold;
+  color: #1B1B2F;
 }
-.match .equipe {
-  width: 41%;
-  padding: 5px;
-}
-.match .score {
-  width: 15%;
-  padding: 5px;
-  text-align: center;
-  font-size: 110%;
-  font-weight: bold;
-  background: #333;
-  color: silver;
-}
-.match .equipe-dom {
-  text-align: right;
+.onglets .fini:after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #4D4D70;
+  border-radius: 50%;
+  background: #62D17E;
 }
 
 /* Classement */
 .classement {
-	width: 100%;
-}
-.classement {
+  width: 100%;
+  font-size: 14px;
   text-align: center;
-  font-weight: normal;
 }
 .classement th {
-  padding: 5px;
-  background: #4D4D70;
+  padding: 7px 2px;
+  background: #3F3F60;
   color: gold;
-}
-.classement tr:nth-child(even) {
-  background: #646491;
+  font-weight: 600;
 }
 .classement td {
-  padding: 5px;
+  padding: 9px 2px;
 }
-.classement .pts {
-  background: #333;
-  color: silver;
+.classement tr > :first-child {
+  padding-left: 12px;
+}
+.classement tr > :last-child {
+  padding-right: 10px;
+}
+.classement tr:nth-child(even) td {
+  background: #646491;
+}
+.classement tr td.pts {
+  background: #38385A;
+  font-weight: bold;
 }
 .classement .nom {
+  width: 40%;
+  max-width: 0;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.classement .qualifie td:first-child {
+  box-shadow: inset 4px 0 #62D17E;
 }
 
-/* Maillot */
+/* Drapeaux et maillots */
+.fflag.ff-lg {
+  zoom: 60%;
+}
 .maillot {
   display: inline-block;
-  width: 22px;
-  height: 22px;
-  margin: 0 5px;
-  border: 1px solid black;
-  border-radius: 100%;
-  vertical-align: bottom;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #0006;
+  border-radius: 50%;
+  vertical-align: middle;
 }
 
-
-
-
-#buteurs {
-  position: absolute;
-  right: 20px;
-  top: 500px;
+/* Journees et matchs */
+.journee-name {
+  padding: 7px 12px;
+  background: #4D4D70;
+  color: gold;
+  font-size: 14px;
+  font-weight: 600;
 }
-.buteurs {
+.match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 10px;
+  text-align: left;
+}
+.journee > .match:nth-of-type(even),
+.confrontation:nth-of-type(even) {
+  background: #646491;
+}
+.equipe {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.equipe > * {
+  flex: none;
+}
+.equipe-dom {
+  justify-content: flex-end;
+}
+.nom-equipe {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gagnant {
+  font-weight: bold;
+}
+.perdant {
+  opacity: .6;
+}
+.score {
+  justify-self: center;
+  width: 62px;
+  padding: 5px 0;
+  border-radius: 9px;
+  background: #333;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.score.jouer {
+  background: gold;
+  color: #1B1B2F;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tab {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: gold;
+  color: #1B1B2F;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Champion */
+.champion {
+  margin: 14px 12px;
+  padding: 18px;
+  border-radius: 16px;
+  background: gold;
+  color: #1B1B2F;
+  text-align: center;
+}
+.champion span {
   display: block;
-  font-style: italic;
-  font-size: 90%;
-  color: #666;
+  font-size: 14px;
+  font-weight: 600;
 }
-.buteurs span {
-  margin-right: 10px;
+.champion strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 26px;
+}
+.champion strong span {
+  display: inline-block;
+}
+
+/* Barre d'actions, a portee du pouce */
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #2E2E48;
+}
+.actions button {
+  flex: 1;
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 24px;
+  background: #646491;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.actions .principal {
+  background: gold;
+  color: #1B1B2F;
+}
+.actions button:disabled {
+  opacity: .4;
+}
+.actions small {
+  font-weight: normal;
 }

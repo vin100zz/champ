@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Simulateur foot",
+  "short_name": "Foot",
+  "description": "Simule des compétitions de football : Coupe du Monde, Euro, Ligue des Champions et Ligue 1.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#6E6EA3",
+  "theme_color": "#4D4D70",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
