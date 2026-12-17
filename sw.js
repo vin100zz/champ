@@ -8,26 +8,27 @@
 // Seul cas ou toucher ce fichier : ajout d'un fichier au site -> l'ajouter a FICHIERS
 // et passer CACHE a la version suivante.
 
-const CACHE = 'champ-v1';
+const CACHE = 'champ-v2';
 
 const FICHIERS = [
   './',
   'index.html',
   'manifest.json',
-  'favicon.png',
-  'icone-192.png',
-  'icone-512.png',
   'css/app.css',
-  'css/freakflags.css',
-  'css/flagSprite60.png',
-  'css/worldcup.png',
-  'css/euro.png',
-  'css/c1.png',
-  'css/ligue1.png',
-  'js/bom.js',
+  'img/favicon.png',
+  'img/icone-192.png',
+  'img/icone-512.png',
+  'img/worldcup.png',
+  'img/euro.png',
+  'img/c1.png',
+  'img/ligue1.png',
+  'js/score.js',
+  'js/tournoi.js',
+  'js/competitions.js',
   'js/controllers.js',
-  '_joueurs/dataEquipes.js',
-  'lib/angular/angular.min.js'
+  'lib/angular.min.js',
+  'lib/freakflags.css',
+  'lib/flagSprite60.png'
 ];
 
 self.addEventListener('install', event => {

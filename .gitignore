@@ -1,11 +1,4 @@
-.buildpath
-.project
-.settings/
-.idea/
-package-lock.json
-_joueurs/node_modules/
-
 # outils locaux, hors site
+.idea/
 .claude/
 .impeccable/
-_suggestions/

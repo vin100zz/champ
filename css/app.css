@@ -107,16 +107,16 @@ button:focus-visible {
   opacity: 60%;
 }
 .competition-choice.worldcup:before {
-  background-image: url(worldcup.png);
+  background-image: url(../img/worldcup.png);
 }
 .competition-choice.euro:before {
-  background-image: url(euro.png);
+  background-image: url(../img/euro.png);
 }
 .competition-choice.c1:before {
-  background-image: url(c1.png);
+  background-image: url(../img/c1.png);
 }
 .competition-choice.ligue1:before {
-  background-image: url(ligue1.png);
+  background-image: url(../img/ligue1.png);
 }
 
 /* Onglets des groupes */
