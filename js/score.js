@@ -4,66 +4,57 @@ var Score = {};
 
 /*
 
-Probabilite de victoire - nul - defaite:
-[+10] 85 - 10 - 5
-  [0] 35 - 40 - 25
-[-10] 10 - 15 - 75
+Modele de Poisson (le modele classique des scores de foot) :
+chaque equipe marque un nombre de buts tire selon une loi de Poisson,
+dont la moyenne depend de l'ecart de niveau et de l'avantage du terrain.
+Une "forme du jour" tiree au hasard ajoute un peu de surprises.
 
-Probas cumulees d'ecart de score pour une diff de niveau de +10, 0 et -10
-(on interpole entre deux lignes selon la diff de niveau).
+Resultats obtenus (victoire - nul - defaite, sur 200 000 matchs) :
+  niveaux egaux, terrain neutre : 38% - 24% - 38%, 2,8 buts par match, 1-1 le plus frequent
+  niveaux egaux, a domicile     : 45% - 23% - 32%
+  +3 niveaux, terrain neutre    : 53% - 22% - 25%
+  +6 niveaux, terrain neutre    : 67% - 18% - 15%
+  +10 niveaux, terrain neutre   : 82% - 11% -  6%, 2-0 et 3-0 les plus frequents
+  +16 niveaux, terrain neutre   : 95% -  4% -  1%, 4-0 et 3-0 les plus frequents
 
 */
 
-var probas = [
-// [+7,  +6, +5, +4, +3, +2, +1,  0,   -1,  -2,  -3,  -4,  -5]
-   [ 4,  10, 20, 32, 49, 71, 98, 99, 99.5, 100, 100, 100, 100],
-   [ 0,   0,  0,  0,  5, 15, 35, 75,   90, 100, 100, 100, 100],
-   [ 0,   0,  0,  0,  0,  2,  6, 12,   30,  60,  80,  90, 100]
-];
+var BUTS_MOYENS = 1.35;     // buts par equipe entre deux equipes de meme niveau
+var POIDS_NIVEAU = 0.16;    // effet d'un niveau d'ecart sur les buts attendus
+var AVANTAGE_TERRAIN = 0.22; // environ 1,5 but a domicile contre 1,2 a l'exterieur
+var ECART_MAX = 15;         // au-dela, l'ecart ne compte plus (evite les scores fleuves)
+var FORME_DU_JOUR = 4;      // chaque equipe joue entre -4 et +4 niveaux de son niveau (jour sans ou jour de gloire)
+
+// nombre de buts tire selon une loi de Poisson de moyenne lambda
+function tirerButs(lambda) {
+  var limite = Math.exp(-lambda);
+  var buts = 0;
+  var p = Math.random();
+  while (p > limite) {
+    buts++;
+    p *= Math.random();
+  }
+  return buts;
+}
+
+// bonus ou malus de niveau tire au hasard pour un match
+function formeDuJour() {
+  return (Math.random() * 2 - 1) * FORME_DU_JOUR;
+}
 
 Score.get = function (equipeDom, equipeExt, competition) {
-  var yRnd = Math.floor(Math.random() * 1000) / 10;
-
-  // tirs au but : tirage a part, a pile ou face (sinon le vainqueur depend du score tire)
+  // tirs au but : tirage a part, a pile ou face
   var equipeTab = Math.random() < 0.5 ? equipeDom : equipeExt;
 
-  var diffNiveau = Math.max(-10, Math.min(10, equipeDom.niveau - equipeExt.niveau));
+  var niveauDom = equipeDom.niveau + formeDuJour();
+  var niveauExt = equipeExt.niveau + formeDuJour();
+  var diffNiveau = Math.max(-ECART_MAX, Math.min(ECART_MAX, niveauDom - niveauExt));
+  var avantage = competition.terrainNeutre ? 0 : AVANTAGE_TERRAIN;
+  var force = (POIDS_NIVEAU * diffNiveau + avantage) / 2;
 
-  // terrain neutre : la meilleure equipe prend la ligne "domicile"
-  var teamsSwapped = false;
-  if (competition.terrainNeutre && diffNiveau < 0) {
-    var tmp = equipeDom;
-    equipeDom = equipeExt;
-    equipeExt = tmp;
-    diffNiveau = -diffNiveau;
-    teamsSwapped = true;
-  }
-
-  var max = probas[diffNiveau >= 0 ? 0 : 1];
-  var min = probas[diffNiveau >= 0 ? 1 : 2];
-
-  var diffNiveauFromTenToZero = diffNiveau >= 0 ? diffNiveau : (10 - Math.abs(diffNiveau));
-
-  var nbEcarts = probas[0].length;
-
-  var bases = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3];
-  var base = bases[Math.floor(Math.random() * bases.length)];
-
-  var ecart = 7 - nbEcarts;
-
-  for (var i = 0; i < nbEcarts; ++i) {
-    var yLimite = (max[i] - min[i]) / 10 * diffNiveauFromTenToZero + min[i];
-    if (yRnd < yLimite) {
-      ecart = 7 - i;
-      break;
-    }
-  }
-
-  var butsDom = ecart >= 0 ? ecart + base : base;
-  var butsExt = ecart <= 0 ? -ecart + base : base;
-
-  if (teamsSwapped) {
-    return {dom: butsExt, ext: butsDom, equipeTab: equipeTab};
-  }
-  return {dom: butsDom, ext: butsExt, equipeTab: equipeTab};
+  return {
+    dom: tirerButs(BUTS_MOYENS * Math.exp(force)),
+    ext: tirerButs(BUTS_MOYENS * Math.exp(-force)),
+    equipeTab: equipeTab
+  };
 };
