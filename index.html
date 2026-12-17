@@ -64,9 +64,11 @@
       <tr ng-repeat="stat in currentGroupe.classement" ng-class="{qualifie: groupes.length > 1 && $index < 2}">
         <td>{{$index+1}}</td>
         <td class="nom">
-          <span ng-show="stat.equipe.flag" class="fflag fflag-{{stat.equipe.flag}} ff-lg"></span>
-          <span ng-show="stat.equipe.maillot" class="maillot" ng-style="{background: stat.equipe.maillot}"></span>
-          {{stat.equipe.nom}}
+          <span class="equipe">
+            <span ng-show="stat.equipe.flag" class="fflag fflag-{{stat.equipe.flag}} ff-lg"></span>
+            <span ng-show="stat.equipe.maillot" class="maillot" ng-style="{background: stat.equipe.maillot}"></span>
+            <span class="nom-equipe">{{stat.equipe.nom}}</span>
+          </span>
         </td>
         <td class="pts">{{stat.v*3 + stat.n}}</td>
         <td>{{stat.v + stat.n + stat.d}}</td>

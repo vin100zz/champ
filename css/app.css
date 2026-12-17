@@ -226,14 +226,16 @@ button:focus-visible {
   font-size: 14px;
   font-weight: 600;
 }
+/* Deux lignes, meme avant le match : equipes - score, puis la place des buteurs.
+   La hauteur ne change pas quand on joue le match (pas de saut de l'affichage). */
 .match {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 66px minmax(0, 1fr);
+  grid-template-rows: 30px 15px;
   align-items: center;
   gap: 1px 6px;
   width: 100%;
-  min-height: 50px;
-  padding: 5px 10px;
+  padding: 3px 10px;
   text-align: left;
 }
 .journee > .match:nth-of-type(even),
@@ -281,14 +283,17 @@ button:focus-visible {
   font-size: 14px;
   font-weight: 600;
 }
-/* Buteurs : une ligne sous chaque equipe, sous la ligne equipes - score */
+/* Buteurs : une seule ligne sous chaque equipe ; trop longue, elle finit par "…" */
 .buteurs {
   grid-row: 2;
   min-width: 0;
+  overflow: hidden;
   color: rgba(255, 255, 255, .75);
   font-size: 12px;
   font-weight: normal;
   line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .buteurs-dom {
   grid-column: 1;

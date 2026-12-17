@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Simulateur foot",
-  "short_name": "Foot",
+  "short_name": "Champ",
   "description": "Simule des compétitions de football : Coupe du Monde, Euro, Ligue des Champions et Ligue 1.",
   "lang": "fr",
   "start_url": "./",
