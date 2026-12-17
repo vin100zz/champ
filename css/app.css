@@ -49,6 +49,18 @@ button:focus-visible {
   flex: 1;
 }
 
+/* Grand ecran : meme largeur que sur le telephone, centre avec des marges */
+@media (min-width: 500px) {
+  body {
+    background: #1B1B2F;
+  }
+  .vue {
+    max-width: 448px;
+    margin: 0 auto;
+    background: #6E6EA3;
+  }
+}
+
 /* En-tete */
 .entete {
   display: flex;
