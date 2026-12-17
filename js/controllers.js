@@ -78,6 +78,8 @@ function MainCtrl($scope) {
     match.butsDom = score.dom;
     match.butsExt = score.ext;
     match.equipeTab = score.equipeTab;
+    match.buteursDom = tirerButeurs(dom, score.dom);
+    match.buteursExt = tirerButeurs(ext, score.ext);
 
     if (groupe) {
       var statsDom = groupe.statsEquipes[dom.nom];

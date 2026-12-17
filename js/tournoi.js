@@ -7,6 +7,8 @@ function Match(dom, ext, matchRetour)
   this.butsDom = null;
   this.butsExt = null;
   this.equipeTab = null;
+  this.buteursDom = ''; // "Olise, Mbappé (2)" : voir js/buteurs.js
+  this.buteursExt = '';
   this.matchRetour = matchRetour;
 }
 

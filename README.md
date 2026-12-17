@@ -13,6 +13,9 @@ Pensé pour téléphone. Sur Android, dans Chrome, menu ⋮ puis « Installer l'
 | `js/competitions.js` | Équipes et niveaux : c'est ici qu'on ajuste une équipe |
 | `js/tournoi.js` | Groupes, classement, phase finale, tirage au sort |
 | `js/score.js` | Calcul du score d'un match |
+| `js/buteurs.js` | Tirage des buteurs, selon le poste et le niveau |
+| `js/joueurs.js` | Effectif de chaque équipe, fabriqué par `outils/joueurs.py` |
+| `outils/joueurs.py` | Refait `js/joueurs.js` depuis les données de fmastra, après un changement d'équipes : `python outils/joueurs.py C:\V\repos\fmastra\data\players.csv` |
 | `js/controllers.js` | L'écran |
 | `css/app.css` | Le style |
 | `img/` | Logos des compétitions et icônes |

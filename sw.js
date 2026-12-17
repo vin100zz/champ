@@ -8,7 +8,7 @@
 // Seul cas ou toucher ce fichier : ajout d'un fichier au site -> l'ajouter a FICHIERS
 // et passer CACHE a la version suivante.
 
-const CACHE = 'champ-v2';
+const CACHE = 'champ-v3';
 
 const FICHIERS = [
   './',
@@ -25,6 +25,8 @@ const FICHIERS = [
   'js/score.js',
   'js/tournoi.js',
   'js/competitions.js',
+  'js/joueurs.js',
+  'js/buteurs.js',
   'js/controllers.js',
   'lib/angular.min.js',
   'lib/freakflags.css',
