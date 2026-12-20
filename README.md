@@ -22,4 +22,6 @@ Pensé pour téléphone. Sur Android, dans Chrome, menu ⋮ puis « Installer l'
 | `lib/` | Code externe : AngularJS 1.0 et les drapeaux freakflags |
 | `sw.js`, `manifest.json` | Appli installable et hors ligne |
 
-Pour ajouter un fichier au site, l'ajouter aussi à la liste `FICHIERS` de `sw.js` et changer le nom de `CACHE`.
+Une modification publiée s'affiche dès l'ouverture suivante avec connexion, et au retour dans l'appli restée ouverte (sur l'écran de choix de la compétition, pour ne pas perdre une compétition en cours). Hors connexion, ou si le réseau tarde plus de quatre secondes, l'appli démarre sur sa copie.
+
+Pour ajouter un fichier au site, l'ajouter aussi à la liste `FICHIERS` de `sw.js`, pour qu'il soit disponible hors ligne. Il n'y a pas de version à changer.

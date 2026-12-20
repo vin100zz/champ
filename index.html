@@ -22,6 +22,29 @@
     // hors ligne : voir sw.js
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js');
+
+      // Retour dans l'appli restee ouverte : si le site a ete republie entre-temps, on
+      // recharge, mais seulement sur l'ecran de choix de la competition, pour ne pas
+      // perdre une competition en cours (elle n'est pas sauvegardee).
+      var nouvelleVersion = false;
+      var appliquer = function () {
+        var choix = document.querySelector('section.vue');
+        if (nouvelleVersion && choix && getComputedStyle(choix).display != 'none') {
+          location.reload();
+        }
+      };
+      navigator.serviceWorker.addEventListener('message', function (event) {
+        if (event.data == 'nouvelle-version') {
+          nouvelleVersion = true;
+          appliquer();
+        }
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState == 'visible' && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage('verifier');
+        }
+      });
+      setInterval(appliquer, 1000);
     }
   </script>
 </head>
