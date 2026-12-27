@@ -1,8 +1,8 @@
+<a href="https://vin100zz.github.io/champ/"><img src="docs/affiche.jpg" alt="Simulateur foot" width="100%"></a>
+
 # Simulateur foot
 
 Simule des compétitions de football, match par match ou d'un coup : Coupe du Monde, Euro, Ligue des Champions et Ligue 1.
-
-**Jouer : https://vin100zz.github.io/champ/**
 
 Pensé pour téléphone. Sur Android, dans Chrome, menu ⋮ puis « Installer l'application » : elle marche ensuite hors ligne.
 
