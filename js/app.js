@@ -30,11 +30,17 @@
     return history.state && history.state.rang || 0;
   }
 
+  // l'ecran, et les deux volets d'un ecran partage, qui defilent separement
+  function remonter() {
+    window.scrollTo(0, 0);
+    document.querySelectorAll('.volet').forEach(volet => volet.scrollTop = 0);
+  }
+
   function afficher(vue) {
     etat.vue = vue;
     rafraichir();
     history.pushState({vue: vue, rang: rangCourant() + 1}, '', '#' + vue);
-    window.scrollTo(0, 0);
+    remonter();
   }
 
   // ecran d'une entree d'historique, ou le plus proche encore affichable (equipes retirees entre-temps)
@@ -55,7 +61,7 @@
   window.addEventListener('popstate', function (event) {
     etat.vue = vueDe(event.state);
     rafraichir();
-    window.scrollTo(0, 0);
+    remonter();
   });
 
   function groupeCourant() {

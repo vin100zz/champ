@@ -392,6 +392,38 @@ select.option:focus-visible {
   text-align: center;
 }
 
+/* Classement long : classement en haut, matchs en bas, chacun defile de son cote.
+   Pas sur un ecran trop bas (telephone couche), ou toute la page defile comme d'habitude. */
+@media (min-height: 520px) {
+  .vue:has(> .partage) {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .partage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .partage .volet {
+    overflow-y: auto;
+  }
+  .partage .volet:first-child {
+    flex: none;
+    max-height: 50%;
+  }
+  .partage .volet:last-child {
+    flex: 1;
+    min-height: 0;
+    border-top: 3px solid #2E2E48;
+  }
+  .partage th,
+  .partage .journee-name {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
 /* Drapeaux et maillots */
 .fflag.ff-lg {
   zoom: 60%;

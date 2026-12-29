@@ -249,6 +249,9 @@ function vueClassement(competition, classement) {
   </tbody></table>`;
 }
 
+// au-dela, le classement ne laisse plus voir les matchs : l'ecran est coupe en deux
+var CLASSEMENT_LONG = 8;
+
 function vueGroupe(etat) {
   var competition = etat.competition;
   var groupes = etat.groupes;
@@ -271,18 +274,22 @@ function vueGroupe(etat) {
       class="${i == index ? 'actif' : ''} ${g.termine() ? 'fini' : ''}">${LETTRES[i]}</button>`).join('')}
   </nav>` : ''}
 
-  <div class="contenu">
+  <div class="contenu ${groupe.classement.length > CLASSEMENT_LONG ? 'partage' : ''}">
+    <div class="volet">
     ${vueChampion(competition, champion)}
     ${vueClassement(competition, groupe.classement)}
     ${competition.format == 'ligue' ? `<p class="legende">
       <span class="qualifie">Huitièmes de finale</span>
       <span class="barragiste">Barrages</span>
     </p>` : ''}
+    </div>
+    <div class="volet">
     ${groupe.journees.map((journee, j) => `<div class="journee">
       <h2 class="journee-name">Journée ${j+1}</h2>
       ${journee.map((match, m) => vueMatch(match, `data-action="jouerMatch" data-journee="${j}" data-match="${m}"`,
         equipe => classeMatch(match, equipe), () => false)).join('')}
     </div>`).join('')}
+    </div>
   </div>
 
   <footer class="actions">
