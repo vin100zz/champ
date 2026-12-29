@@ -62,7 +62,7 @@ function vueEntete(titre, complement) {
 // pas de bouton si aucun effectif n'est connu
 function vueAccesButeurs(etat) {
   return etat.equipes.some(e => JOUEURS[e.id])
-    ? `<button data-action="voirButeurs" class="acces-buteurs">${ICONE_BALLON} Buteurs</button>` : '';
+    ? `<button data-action="voirButeurs" class="acces-buteurs">${ICONE_BALLON} <span>Buteurs</span></button>` : '';
 }
 
 // drapeau ou maillot, s'il y en a un
@@ -267,12 +267,13 @@ function vueGroupe(etat) {
     ? groupe.nbJourneesTerminees() + '/' + groupe.journees.length
     : nbTermines + '/' + groupes.length;
 
-  return `${vueEntete(competition.nom, vueAccesButeurs(etat))}
-
-  ${plusieurs ? `<nav class="onglets" aria-label="Groupes">
+  // les onglets prennent la place du titre dans l'en-tete
+  var onglets = plusieurs ? `<nav class="onglets" aria-label="Groupes">
     ${groupes.map((g, i) => `<button data-action="allerAuGroupe" data-groupe="${i}"
       class="${i == index ? 'actif' : ''} ${g.termine() ? 'fini' : ''}">${LETTRES[i]}</button>`).join('')}
-  </nav>` : ''}
+  </nav>` : '';
+
+  return `${vueEntete(competition.nom, onglets + vueAccesButeurs(etat))}
 
   <div class="contenu ${groupe.classement.length > CLASSEMENT_LONG ? 'partage' : ''}">
     <div class="volet">

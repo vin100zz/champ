@@ -271,21 +271,40 @@ select.option:focus-visible {
   min-height: 34px;
 }
 
-/* Onglets des groupes */
+/* Onglets des groupes, dans l'en-tete : le titre et le mot "Buteurs" ne sont plus que lus
+   par les lecteurs d'ecran, pour laisser la place a huit groupes */
 .onglets {
   display: flex;
-  gap: 5px;
-  padding: 0 8px 6px;
-  background: #4D4D70;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.entete:has(.onglets) h1,
+.onglets + .acces-buteurs span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.onglets + .acces-buteurs {
+  padding: 0 9px;
+}
+.onglets + .acces-buteurs svg {
+  display: block;
 }
 .onglets button {
   position: relative;
-  flex: 1 0 36px;
+  flex: 1 1 0;
+  min-width: 0;
   max-width: 52px;
   height: 36px;
-  border-radius: 22px;
+  padding: 0;
+  border-radius: 18px;
   background: #646491;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
 }
 .onglets .actif {
@@ -302,15 +321,6 @@ select.option:focus-visible {
   border: 2px solid #4D4D70;
   border-radius: 50%;
   background: #62D17E;
-}
-
-/* fixes sous l'en-tete (46px), sauf sur un ecran trop bas */
-@media (min-height: 520px) {
-  .onglets {
-    position: sticky;
-    top: 46px;
-    z-index: 2;
-  }
 }
 
 /* Classement */
