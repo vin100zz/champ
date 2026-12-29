@@ -47,6 +47,22 @@
         }
       });
       setInterval(appliquer, 1000);
+
+      // Page restee vide : apres une mise a jour du site, un reseau lent peut faire melanger a sw.js
+      // des copies de l'ancienne version et des fichiers de la nouvelle. On efface les copies et on
+      // recharge, une seule fois, et seulement si le site repond (hors ligne, on garde les copies).
+      window.addEventListener('load', async function () {
+        if (document.querySelector('.vue:not([hidden]) > *')) {
+          sessionStorage.removeItem('champ-relance');
+        } else if (!sessionStorage.getItem('champ-relance')) {
+          var reponse = await fetch('manifest.json?' + Date.now(), {cache: 'no-store', method: 'HEAD'}).catch(() => null);
+          if (reponse && reponse.ok) {
+            sessionStorage.setItem('champ-relance', '1');
+            await caches.delete('champ');
+            location.reload();
+          }
+        }
+      });
     }
   </script>
 </head>
