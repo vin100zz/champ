@@ -128,47 +128,144 @@ button:focus-visible {
   font-size: 14px;
 }
 
-/* Choix de la competition */
-.competitions {
+/* Reglages de la competition */
+.modeles {
+  justify-content: space-around;
+  min-height: 72px;
+}
+.modele {
   display: grid;
-  gap: 14px;
-  padding: 20px 16px;
-}
-.competition-choice {
-  position: relative;
-  min-height: 64px;
-  padding: 0 20px 0 68px;
+  place-items: center;
+  width: 60px;
+  height: 56px;
   border-radius: 14px;
-  background: #646491;
-  font-size: 18px;
-  text-align: left;
 }
-.competition-choice small {
-  display: block;
-  font-size: 13px;
-  opacity: .75;
+.modele[aria-pressed=true] {
+  box-shadow: inset 0 0 0 2px gold;
 }
-.competition-choice:before {
-  content: '';
+.reglages {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 24px;
+  padding: 24px 16px;
+}
+.bloc {
+  display: grid;
+  gap: 12px;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.deux {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.trois {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.serrees {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.option {
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: #4D4D70;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+}
+.option[aria-pressed=true],
+.option.actif {
+  background: gold;
+  color: #1B1B2F;
+}
+.option:disabled {
+  opacity: .35;
+}
+select.option {
+  width: 100%;
+  padding: 0 0 0 14px;
+  border-right: 12px solid transparent;
+  font-size: 16px;
+}
+select.option:focus-visible {
+  outline: 3px solid gold;
+}
+.option[data-format] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding-left: 10px;
+}
+.reglages svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.option[data-format] svg {
+  flex: none;
+  width: 42px;
+  height: 27px;
+  stroke-width: 2.6;
+}
+@media (max-width: 359px) {
+  .option[data-format] {
+    gap: 6px;
+    padding-left: 6px;
+    font-size: 13px;
+  }
+}
+.groupes {
+  display: grid;
+  grid-template-columns: 3fr auto 5fr;
+  align-items: center;
+  gap: 8px;
+}
+.compteur {
+  display: grid;
+  grid-template-columns: 64px 64px 64px;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  text-align: center;
+}
+.temperature {
+  grid-template-columns: 24px 1fr 24px;
+  align-items: center;
+}
+.temperature input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: gold;
+}
+.invisible {
   position: absolute;
-  top: 12px;
-  left: 14px;
-  width: 40px;
-  height: 40px;
-  background-size: cover;
-  opacity: 60%;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.competition-choice.worldcup:before {
-  background-image: url(../img/worldcup.png);
+
+/* Equipes retenues */
+.participants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 6px 12px;
+  list-style: none;
+  column-gap: 12px;
 }
-.competition-choice.euro:before {
-  background-image: url(../img/euro.png);
-}
-.competition-choice.c1:before {
-  background-image: url(../img/c1.png);
-}
-.competition-choice.ligue1:before {
-  background-image: url(../img/ligue1.png);
+.participants .equipe {
+  min-height: 34px;
 }
 
 /* Onglets des groupes */

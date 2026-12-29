@@ -4,40 +4,52 @@
 
 (function () {
   var etat = {
-    vue: 'competition', // competition, groupe, coupe ou buteurs : id de la section affichee
-    cle: null,          // cle de la competition dans COMPETITIONS
-    competition: null,
-    groupes: null,
+    vue: 'competition', // competition, equipes, groupe, coupe ou buteurs : id de la section affichee
+    reglages: Object.assign({}, REGLAGES_PAR_DEFAUT), // ecran d'accueil : voir js/generateur.js
+    reglagesTires: null, // ceux de la competition en cours
+    competition: null,  // null tant qu'aucune equipe n'a ete tiree
+    equipes: null,      // de la plus forte a la plus faible
+    groupes: null,      // null tant que la competition n'a pas commence, et dans une coupe
     currentGroupeIndex: 0,
     coupe: null         // null tant que la phase finale n'a pas commence
   };
 
-  // l'ecran de choix de la competition est fixe : il est ecrit dans index.html
-  var VUES = {groupe: vueGroupe, coupe: vueCoupe, buteurs: vueButeurs};
+  var VUES = {competition: vueReglages, equipes: vueEquipes, groupe: vueGroupe, coupe: vueCoupe, buteurs: vueButeurs};
 
   function rafraichir() {
     document.querySelectorAll('section.vue').forEach(section => section.hidden = section.id != etat.vue);
-    if (VUES[etat.vue]) {
-      actualiser(document.getElementById(etat.vue), VUES[etat.vue](etat));
-    }
+    var section = document.getElementById(etat.vue);
+    actualiser(section, VUES[etat.vue](etat));
+    // la valeur d'un champ deja manipule ne suit plus son HTML
+    section.querySelectorAll('[data-valeur]').forEach(champ => champ.value = champ.dataset.valeur);
   }
 
   // Navigation : une entree d'historique par ecran, pour que le geste retour d'Android
-  // revienne a l'ecran precedent au lieu de quitter le site.
+  // revienne a l'ecran precedent au lieu de quitter le site. rang : nombre d'ecrans depuis l'accueil.
+  function rangCourant() {
+    return history.state && history.state.rang || 0;
+  }
+
   function afficher(vue) {
     etat.vue = vue;
     rafraichir();
-    history.pushState({vue: vue}, '', '#' + vue);
+    history.pushState({vue: vue, rang: rangCourant() + 1}, '', '#' + vue);
     window.scrollTo(0, 0);
   }
 
-  // ecran d'une entree d'historique, s'il est encore affichable
+  // ecran d'une entree d'historique, ou le plus proche encore affichable (equipes retirees entre-temps)
   function vueDe(entree) {
     var vue = entree && entree.vue;
     if (!etat.competition || !vue) {
       return 'competition';
     }
-    return vue == 'coupe' && !etat.coupe ? 'groupe' : vue;
+    if (vue == 'coupe' && !etat.coupe) {
+      vue = 'groupe';
+    }
+    if ((vue == 'groupe' && !etat.groupes) || (vue == 'buteurs' && !etat.groupes && !etat.coupe)) {
+      vue = 'equipes';
+    }
+    return vue;
   }
 
   window.addEventListener('popstate', function (event) {
@@ -57,7 +69,7 @@
 
     var dom = match.dom;
     var ext = match.ext;
-    var score = Score.get(dom, ext, etat.competition.terrainNeutre || match.terrainNeutre);
+    var score = Score.get(dom, ext, (groupe && etat.competition.terrainNeutre) || match.terrainNeutre);
 
     match.butsDom = score.dom;
     match.butsExt = score.ext;
@@ -66,8 +78,8 @@
     match.buteursExt = tirerButeurs(ext, score.ext);
 
     if (groupe) {
-      var statsDom = groupe.statsEquipes[dom.nom];
-      var statsExt = groupe.statsEquipes[ext.nom];
+      var statsDom = groupe.statsEquipes[dom.id];
+      var statsExt = groupe.statsEquipes[ext.id];
 
       statsDom.bp += score.dom;
       statsExt.bp += score.ext;
@@ -102,21 +114,58 @@
     }
   }
 
+  // un reglage change a la main : ce n'est plus tout a fait le modele choisi
+  function regler(valeurs) {
+    Object.assign(etat.reglages, {modele: null}, valeurs);
+  }
+
   // Actions des boutons : data-action="nom", les autres data-* du bouton sont en parametre
   var ACTIONS = {
     retour: () => history.back(),
 
     voirButeurs: () => afficher('buteurs'),
 
-    nouvelleCompetition: () => history.go(-2),
+    nouvelleCompetition: () => history.go(-rangCourant()),
 
-    startCompetition: ({cle}) => {
-      etat.cle = cle;
-      etat.competition = COMPETITIONS[cle];
-      etat.groupes = tirageAuSort(etat.competition);
+    // reglages
+    choisirModele: ({modele}) => etat.reglages = reglagesDuModele(modele),
+
+    regler: ({valeurs}) => regler(JSON.parse(valeurs)),
+
+    basculerFederation: ({federation}) => {
+      var {pays, federations} = etat.reglages;
+      if (pays) {
+        regler({pays: null, federations: [federation]});
+      } else if (!federations.includes(federation)) {
+        regler({federations: Object.keys(FEDERATIONS).filter(f => f == federation || federations.includes(f))});
+      } else if (federations.length > 1) {
+        regler({federations: federations.filter(f => f != federation)});
+      }
+    },
+
+    // equipes
+    tirerEquipes: () => {
+      var reglages = ajuster(etat.reglages);
+      etat.competition = creerCompetition(reglages);
+      etat.equipes = tirerEquipes(reglages);
+      etat.reglagesTires = reglages;
+      etat.groupes = null;
       etat.coupe = null;
       etat.currentGroupeIndex = 0;
-      afficher('groupe');
+      if (etat.vue != 'equipes') {
+        afficher('equipes');
+      }
+    },
+
+    // tire les groupes ou le tableau, sauf si on revient a une competition commencee
+    jouer: () => {
+      if (etat.competition.format == 'coupe') {
+        etat.coupe = etat.coupe || tirerTableau(etat.equipes, etat.competition);
+        afficher('coupe');
+      } else {
+        etat.groupes = etat.groupes || tirageAuSort(etat.equipes, etat.competition);
+        afficher('groupe');
+      }
     },
 
     // groupes
@@ -140,7 +189,7 @@
     // tableau final
     goToTableauFinal: () => {
       if (!etat.coupe) {
-        etat.coupe = etat.competition.phaseDeLigue
+        etat.coupe = etat.competition.format == 'ligue'
           ? tableauApresLigue(groupeCourant().classement, etat.competition)
           : tableauApresGroupes(etat.groupes, etat.competition);
       }
@@ -172,12 +221,27 @@
     }
   });
 
+  // champs des reglages : data-reglage="nom"
+  document.addEventListener('input', function (event) {
+    var {reglage} = event.target.dataset;
+    if (reglage) {
+      var valeur = event.target.value;
+      regler({[reglage]: reglage == 'temperature' ? Number(valeur) : valeur || null});
+      if (!etat.reglages.pays && !etat.reglages.federations.length) {
+        etat.reglages.federations = ['Europe']; // plus de pays choisi : il faut au moins une federation
+      }
+      rafraichir();
+    }
+  });
+
   // Page rafraichie : on reprend la competition et l'ecran affiche (le navigateur a garde
   // l'historique, donc le retour marche toujours).
   var partie = lireSauvegarde();
   if (partie) {
-    etat.cle = partie.cle;
-    etat.competition = COMPETITIONS[partie.cle];
+    etat.reglages = partie.choix;
+    etat.reglagesTires = partie.reglages;
+    etat.competition = creerCompetition(partie.reglages);
+    etat.equipes = partie.equipes;
     etat.groupes = partie.groupes;
     etat.coupe = partie.coupe;
     etat.currentGroupeIndex = partie.currentGroupeIndex;
@@ -185,14 +249,16 @@
   etat.vue = vueDe(history.state);
   rafraichir();
   if (etat.vue == 'competition') {
-    history.replaceState({vue: 'competition'}, '', location.pathname + location.search);
+    history.replaceState({vue: 'competition', rang: 0}, '', location.pathname + location.search);
   }
 
   // on enregistre quand la page est quittee ou passe en arriere-plan
   function enregistrer() {
     if (etat.competition) {
       sauvegarder({
-        cle: etat.cle,
+        choix: etat.reglages,           // sur l'ecran d'accueil
+        reglages: etat.reglagesTires,   // de la competition en cours
+        equipes: etat.equipes,
         groupes: etat.groupes,
         currentGroupeIndex: etat.currentGroupeIndex,
         coupe: etat.coupe
