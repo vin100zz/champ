@@ -40,6 +40,17 @@ NATIONS = {
 # joueurs gardés par équipe, par poste (les gardiens ne marquent pas)
 QUOTAS = {"D": 7, "M": 6, "OA": 7}
 
+# joueurs inventés, pour les équipes sans aucun joueur dans fmastra
+FICTIFS = {
+    "Birmanie": [
+        ["Zeya Htun", "A", 116], ["Phyo Thura", "O", 113], ["Kyaw Sithu", "M", 111], ["Naing Zarni", "O", 109],
+        ["Htoo Myint", "A", 108], ["Min Yarzar", "M", 107], ["Tin Waiyan", "D", 106], ["Bo Thiha", "D", 105],
+        ["Kaung Nyein", "O", 104], ["Soe Pyae", "M", 103], ["Aung Yewint", "D", 102], ["Lin Kyawswa", "A", 101],
+        ["Nay Thway", "M", 100], ["Moe Arkar", "D", 99], ["Thant Zwe", "O", 98], ["Ko Paing", "D", 97],
+        ["Win Hteik", "M", 96], ["Zin Myo", "D", 95], ["Khin Toe", "O", 94], ["Tun Sett", "D", 92],
+    ],
+}
+
 
 def poste(positions):
     """D défenseur, M milieu, O milieu offensif ou ailier, A attaquant, G gardien : le poste le plus offensif."""
@@ -88,6 +99,7 @@ def main(chemin_csv):
             equipes[nom] = effectif(par_nation[NATIONS.get(nom, nom)])
         else:
             equipes[nom] = effectif(par_club[CLUBS.get(nom, nom)])
+        equipes[nom] = equipes[nom] or FICTIFS.get(nom, [])
 
     lignes = [
         "// Fabriqué par outils/joueurs.py à partir de fmastra (data/players.csv) : ne pas modifier à la main.",
