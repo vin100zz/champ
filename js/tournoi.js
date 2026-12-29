@@ -161,6 +161,23 @@ function tableauApresLigue(classement, competition) {
   return new Coupe(barragistes, competition, exempts);
 }
 
+// Tableau final apres les groupes : 1er A - 2e B, 1er C - 2e D... dans une moitie, 1er B - 2e A... dans l'autre.
+// En aller-retour, le premier du groupe recoit au match retour.
+function tableauApresGroupes(groupes, competition) {
+  var affiche = (premier, deuxieme) => {
+    var equipes = [groupes[premier].classement[0].equipe, groupes[deuxieme].classement[1].equipe];
+    return competition.allerRetour ? equipes.reverse() : equipes;
+  };
+
+  var haut = [];
+  var bas = [];
+  for (let i=0; i<groupes.length; i=i+2) {
+    haut.push(affiche(i, i+1));
+    bas.unshift(affiche(i+1, i));
+  }
+  return new Coupe(haut.concat(bas).flat(), competition);
+}
+
 function tirageAuSort(competition) {
   if (competition.equipes) {
     return [new Groupe(competition.equipes, competition.allerRetour)];
@@ -168,31 +185,34 @@ function tirageAuSort(competition) {
 
   // copie des pots : on peut refaire un tirage sans vider les donnees
   var pots = competition.pots.map(pot => pot.slice());
-  var nbPots = pots.length;
-  var nbGroupes = pots[0].length;
 
   if (competition.phaseDeLigue) {
     return [new Groupe(pots.flat(), false, tirerPhaseDeLigue(pots))];
   }
 
-  var groupes = [];
+  return reessayer(() => tirerGroupes(pots)).map(equipes => new Groupe(equipes, competition.allerRetour));
+}
 
-  for (let j=0; j<nbPots; ++j) {
-    shuffle(pots[j]);
-  }
+// Une equipe de chaque pot par groupe. Rend null si deux clubs du meme pays sont ensemble : on refait
+// alors tout le tirage (une soixantaine d'essais en moyenne), ce qui garde les tirages permis equiprobables.
+function tirerGroupes(pots) {
+  pots.forEach(shuffle);
+  const groupes = pots[0].map((_, i) => pots.map(pot => pot[i]));
+  return groupes.some(memePays) ? null : groupes;
+}
 
-  for (let i=0; i<nbGroupes; ++i) {
-    var equipesGroupe = [];
-    for (let j=0; j<nbPots; ++j) {
-      equipesGroupe.push(pots[j].pop());
-    }
-    groupes.push(new Groupe(equipesGroupe, competition.allerRetour));
-  }
-  return groupes;
+// les selections nationales n'ont pas de pays renseigne : elles ne sont pas concernees
+function memePays(equipes) {
+  const pays = equipes.map(e => e.pays).filter(p => p);
+  return new Set(pays).size < pays.length;
 }
 
 function shuffle(array) {
-  array.sort(() => Math.random() - 0.5);
+  // Fisher-Yates : tous les ordres sont equiprobables (ce n'est pas le cas d'un tri au hasard)
+  for (let i=array.length-1; i>0; --i) {
+    const j = Math.floor(Math.random() * (i+1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
 }
 
 function computeJournees(equipes, allerRetour) {

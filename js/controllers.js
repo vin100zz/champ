@@ -170,13 +170,7 @@ function MainCtrl($scope) {
       $scope.coupe = tableauApresLigue($scope.currentGroupe.classement, $scope.competition);
     }
     if (!$scope.coupe) {
-      var nbQualified = $scope.groupes.length * 2;
-      var qualified = [];
-      $scope.groupes.forEach((groupe, index) => {
-        qualified[index] = groupe.classement[index%2 ? 1 : 0].equipe;
-        qualified[nbQualified-index-1] = groupe.classement[index%2 ? 0 : 1].equipe;
-      });
-      $scope.coupe = new Coupe(qualified, $scope.competition);
+      $scope.coupe = tableauApresGroupes($scope.groupes, $scope.competition);
     }
     afficher('coupe');
   }
