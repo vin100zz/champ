@@ -108,6 +108,11 @@ button:focus-visible {
   font-size: 18px;
   text-align: left;
 }
+.competition-choice small {
+  display: block;
+  font-size: 13px;
+  opacity: .75;
+}
 .competition-choice:before {
   content: '';
   position: absolute;
@@ -202,6 +207,25 @@ button:focus-visible {
 }
 .classement .qualifie td:first-child {
   box-shadow: inset 4px 0 #62D17E;
+}
+.classement .barragiste td:first-child {
+  box-shadow: inset 4px 0 #6EC6FF;
+}
+.legende {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.legende span {
+  padding-left: 8px;
+}
+.legende .qualifie {
+  box-shadow: inset 4px 0 #62D17E;
+}
+.legende .barragiste {
+  box-shadow: inset 4px 0 #6EC6FF;
 }
 
 /* Drapeaux et maillots */

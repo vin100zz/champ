@@ -57,7 +57,8 @@
   <div class="competitions">
     <button ng-click="startCompetition('worldCup')" class="competition-choice worldcup">Coupe du Monde</button>
     <button ng-click="startCompetition('euro')" class="competition-choice euro">Euro</button>
-    <button ng-click="startCompetition('c1')" class="competition-choice c1">Ligue des Champions</button>
+    <button ng-click="startCompetition('c1Ligue')" class="competition-choice c1">Ligue des Champions <small>Nouvelle formule : poule unique de 36</small></button>
+    <button ng-click="startCompetition('c1')" class="competition-choice c1">Ligue des Champions <small>Ancienne formule : 8 groupes de 4</small></button>
     <button ng-click="startCompetition('ligue1')" class="competition-choice ligue1">Ligue 1</button>
   </div>
 </section>
@@ -84,7 +85,7 @@
 
     <table class="classement">
       <tr><th>#</th><th class="nom">Équipe</th><th>Pts</th><th>J</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th><th>GA</th></tr>
-      <tr ng-repeat="stat in currentGroupe.classement" ng-class="{qualifie: groupes.length > 1 && $index < 2}">
+      <tr ng-repeat="stat in currentGroupe.classement" ng-class="classeRang($index)">
         <td>{{$index+1}}</td>
         <td class="nom">
           <span class="equipe">
@@ -103,6 +104,10 @@
         <td><span ng-show="stat.bp-stat.bc > 0">+</span>{{stat.bp-stat.bc}}</td>
       </tr>
     </table>
+    <p ng-show="competition.phaseDeLigue" class="legende">
+      <span class="qualifie">Huitièmes de finale</span>
+      <span class="barragiste">Barrages</span>
+    </p>
 
     <div ng-repeat="journee in currentGroupe.journees" class="journee">
       <h2 class="journee-name">Journée {{$index+1}}</h2>
@@ -127,9 +132,12 @@
 
   <footer class="actions">
     <button ng-show="groupes.length > 1" ng-click="simulateAll(currentGroupe)" ng-disabled="currentGroupe.termine()">Simuler {{lettres[currentGroupeIndex]}}</button>
+    <button ng-show="competition.phaseDeLigue" ng-click="simulerJournee()" ng-disabled="groupesTermines()">
+      Simuler <span ng-hide="groupesTermines()">J{{prochaineJournee()+1}}</span>
+    </button>
     <button ng-click="simulerTout()" ng-disabled="groupesTermines()">Tout simuler</button>
-    <button ng-show="groupes.length > 1" ng-click="goToTableauFinal()" ng-disabled="!groupesTermines()" class="principal">
-      Phase finale <small ng-hide="groupesTermines()">{{nbGroupesTermines()}}/{{groupes.length}}</small>
+    <button ng-show="aPhaseFinale()" ng-click="goToTableauFinal()" ng-disabled="!groupesTermines()" class="principal">
+      Phase finale <small ng-hide="groupesTermines()">{{avancement()}}</small>
     </button>
   </footer>
 </section>

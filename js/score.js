@@ -42,14 +42,14 @@ function formeDuJour() {
   return (Math.random() * 2 - 1) * FORME_DU_JOUR;
 }
 
-Score.get = function (equipeDom, equipeExt, competition) {
+Score.get = function (equipeDom, equipeExt, terrainNeutre) {
   // tirs au but : tirage a part, a pile ou face
   var equipeTab = Math.random() < 0.5 ? equipeDom : equipeExt;
 
   var niveauDom = equipeDom.niveau + formeDuJour();
   var niveauExt = equipeExt.niveau + formeDuJour();
   var diffNiveau = Math.max(-ECART_MAX, Math.min(ECART_MAX, niveauDom - niveauExt));
-  var avantage = competition.terrainNeutre ? 0 : AVANTAGE_TERRAIN;
+  var avantage = terrainNeutre ? 0 : AVANTAGE_TERRAIN;
   var force = (POIDS_NIVEAU * diffNiveau + avantage) / 2;
 
   return {
