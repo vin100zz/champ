@@ -34,8 +34,8 @@ button:focus-visible {
   outline: 3px solid gold;
   outline-offset: -3px;
 }
-[ng-cloak] {
-  display: none;
+[hidden] {
+  display: none !important;
 }
 
 /* Ecran : contenu, puis barre d'actions collee en bas */

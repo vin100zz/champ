@@ -30,8 +30,8 @@ const FICHIERS = [
   'js/joueurs.js',
   'js/buteurs.js',
   'js/sauvegarde.js',
-  'js/controllers.js',
-  'lib/angular.min.js',
+  'js/vues.js',
+  'js/app.js',
   'lib/freakflags.css',
   'lib/flagSprite60.png'
 ];
