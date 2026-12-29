@@ -205,7 +205,7 @@ function MainCtrl($scope) {
   }
 
   $scope.nomDuTour = function (round) {
-    if (round.barrages) {
+    if ($scope.coupe.exempts && round == $scope.coupe.rounds[0]) {
       return 'Barrages';
     }
     return {16: 'Seizièmes de finale', 8: 'Huitièmes de finale', 4: 'Quarts de finale', 2: 'Demi-finales', 1: 'Finale'}[round.length];

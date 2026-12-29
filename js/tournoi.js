@@ -122,8 +122,8 @@ function Coupe(equipes, competition, exempts) {
 
   this.computeNextRound = function () {
     var qualifies = this.dernierTour().map(qualifie);
-    if (exempts && this.rounds.length == 1) {
-      qualifies = qualifies.flatMap((equipe, i) => [equipe, exempts[i]]);
+    if (this.exempts && this.rounds.length == 1) {
+      qualifies = qualifies.flatMap((equipe, i) => [equipe, this.exempts[i]]);
     }
     this.rounds.push(this.computeMatches(qualifies));
   }
@@ -133,9 +133,9 @@ function Coupe(equipes, competition, exempts) {
     return tour.length == 1 ? qualifie(tour[0]) : null;
   }
 
+  this.exempts = exempts || null; // propriete, pour etre enregistree par js/sauvegarde.js
   this.rounds = [];
   this.rounds.push(this.computeMatches(equipes));
-  this.rounds[0].barrages = !!exempts;
 }
 
 // Tableau final apres la phase de ligue : les 8 premiers en huitiemes, du 9e au 24e en barrages.
