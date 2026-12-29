@@ -39,3 +39,41 @@ function tirerButeurs(equipe, nbButs) {
 
   return ordre.map(nom => buts[nom] > 1 ? nom + ' (' + buts[nom] + ')' : nom).join(', ');
 }
+
+// Classement des buteurs d'une liste de matchs :
+// {matchs: joues, buts: marques, classement: [{nom, equipe, buts, rang, exAequo}]}
+// exAequo : meme rang que le joueur precedent. Les homonymes d'une meme equipe sont confondus.
+function bilanButeurs(matchs) {
+  var joues = matchs.filter(m => m.butsDom != null);
+  var buteurs = {};
+
+  function compter(texte, equipe) {
+    if (!texte) {
+      return;
+    }
+    texte.split(', ').forEach(t => {
+      var [, nom, nb] = t.match(/^(.*?)(?: \((\d+)\))?$/); // "Mbappé (2)"
+      var cle = equipe.nom + '|' + nom;
+      buteurs[cle] = buteurs[cle] || {nom: nom, equipe: equipe, buts: 0};
+      buteurs[cle].buts += Number(nb || 1);
+    });
+  }
+
+  joues.forEach(m => {
+    compter(m.buteursDom, m.dom);
+    compter(m.buteursExt, m.ext);
+  });
+
+  var classement = Object.values(buteurs).sort((a, b) => b.buts - a.buts || a.nom.localeCompare(b.nom, 'fr'));
+  classement.forEach((b, i) => {
+    var precedent = classement[i-1];
+    b.exAequo = !!precedent && precedent.buts == b.buts;
+    b.rang = b.exAequo ? precedent.rang : i + 1;
+  });
+
+  return {
+    matchs: joues.length,
+    buts: joues.reduce((total, m) => total + m.butsDom + m.butsExt, 0),
+    classement: classement
+  };
+}

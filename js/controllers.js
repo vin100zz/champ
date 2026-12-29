@@ -4,10 +4,17 @@ function MainCtrl($scope) {
   $scope.currentView = 'competition';
   $scope.lettres = 'ABCDEFGHIJKL'.split('');
 
+  function montrer(vue) {
+    $scope.currentView = vue;
+    if (vue == 'buteurs') {
+      $scope.bilan = bilanButeurs(tousLesMatchs($scope.groupes, $scope.coupe));
+    }
+  }
+
   // Navigation : une entree d'historique par ecran, pour que le geste retour d'Android
   // revienne a l'ecran precedent au lieu de quitter le site.
   function afficher(vue) {
-    $scope.currentView = vue;
+    montrer(vue);
     history.pushState({vue: vue}, '', '#' + vue);
     window.scrollTo(0, 0);
   }
@@ -23,13 +30,17 @@ function MainCtrl($scope) {
 
   window.addEventListener('popstate', function (event) {
     $scope.$apply(function () {
-      $scope.currentView = vueDe(event.state);
+      montrer(vueDe(event.state));
     });
     window.scrollTo(0, 0);
   });
 
   $scope.retour = function () {
     history.back();
+  }
+
+  $scope.voirButeurs = function () {
+    afficher('buteurs');
   }
 
   $scope.nouvelleCompetition = function () {
@@ -193,7 +204,7 @@ function MainCtrl($scope) {
     $scope.coupe = partie.coupe;
     $scope.allerAuGroupe(partie.currentGroupeIndex);
   }
-  $scope.currentView = vueDe(history.state);
+  montrer(vueDe(history.state));
   if ($scope.currentView == 'competition') {
     history.replaceState({vue: 'competition'}, '', location.pathname + location.search);
   }

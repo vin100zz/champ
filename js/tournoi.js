@@ -177,3 +177,18 @@ function computeJournees(equipes, allerRetour) {
 
   return journees;
 }
+
+// matchs des groupes puis de la phase finale (coupe : null si elle n'a pas commence)
+function tousLesMatchs(groupes, coupe) {
+  var matchs = [];
+  groupes.forEach(g => g.journees.forEach(j => matchs.push(...j)));
+  if (coupe) {
+    coupe.rounds.forEach(round => round.forEach(m => {
+      matchs.push(m);
+      if (m.matchRetour) {
+        matchs.push(m.matchRetour);
+      }
+    }));
+  }
+  return matchs;
+}
