@@ -62,12 +62,15 @@ def effectif(joueurs):
         garde += [j for j in joueurs if poste(j["Position"]) in postes][:nombre]
     garde.sort(key=lambda j: -int(j["CurrentAbility"]))
     noms = [j["CommonName"] or j["LastName"] or j["Name"] for j in garde]
-    # deux joueurs du meme nom : on ajoute l'initiale du prenom (M. Thuram, K. Thuram)
-    doublons = {n for n in noms if noms.count(n) > 1}
-    return [
-        [(j["FirstName"][:1] + ". " + n) if n in doublons and j["FirstName"] else n, poste(j["Position"]), int(j["CurrentAbility"])]
-        for j, n in zip(garde, noms)
-    ]
+    # deux joueurs du meme nom : on ajoute l'initiale du prenom (M. Thuram, K. Thuram),
+    # ou le prenom entier si l'initiale est la meme (Lautaro Martínez, Lisandro Martínez)
+    for prenom in (lambda j: j["FirstName"][:1] + ".", lambda j: j["FirstName"]):
+        doublons = {n for n in noms if noms.count(n) > 1}
+        noms = [
+            f'{prenom(j)} {j["CommonName"] or j["LastName"] or j["Name"]}' if n in doublons and j["FirstName"] else n
+            for j, n in zip(garde, noms)
+        ]
+    return [[n, poste(j["Position"]), int(j["CurrentAbility"])] for j, n in zip(garde, noms)]
 
 
 def main(chemin_csv):

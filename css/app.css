@@ -93,6 +93,41 @@ button:focus-visible {
   stroke-linejoin: round;
 }
 
+.entete h1 {
+  flex: 1;
+  min-width: 0;
+}
+.acces-buteurs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px 0 10px;
+  border-radius: 22px;
+  background: #646491;
+  font-weight: 600;
+}
+.acces-buteurs svg {
+  fill: none;
+  stroke: gold;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 389px) {
+  .acces-buteurs {
+    padding: 0 12px;
+  }
+  .acces-buteurs svg {
+    display: none;
+  }
+}
+.bilan {
+  padding-right: 6px;
+  font-size: 14px;
+}
+
 /* Choix de la competition */
 .competitions {
   display: grid;
@@ -226,6 +261,38 @@ button:focus-visible {
 }
 .legende .barragiste {
   box-shadow: inset 4px 0 #6EC6FF;
+}
+
+/* Classement des buteurs */
+.classement-buteurs {
+  table-layout: fixed;
+}
+.classement-buteurs th:first-child {
+  width: 13%;
+}
+.classement-buteurs th:last-child {
+  width: 15%;
+}
+.classement-buteurs th.club {
+  width: 34%;
+}
+.classement-buteurs .joueur,
+.classement-buteurs .club {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.classement-buteurs td.joueur {
+  font-size: 15px;
+}
+.classement-buteurs .premier .joueur {
+  font-weight: bold;
+}
+.vide {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
 }
 
 /* Drapeaux et maillots */

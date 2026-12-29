@@ -330,3 +330,18 @@ function plusContraint(elements, choixDe) {
   const meilleurs = candidats.filter(c => c[1].length == minimum);
   return meilleurs[Math.floor(Math.random() * meilleurs.length)];
 }
+
+// matchs des groupes puis de la phase finale (coupe : null si elle n'a pas commence)
+function tousLesMatchs(groupes, coupe) {
+  var matchs = [];
+  groupes.forEach(g => g.journees.forEach(j => matchs.push(...j)));
+  if (coupe) {
+    coupe.rounds.forEach(round => round.forEach(m => {
+      matchs.push(m);
+      if (m.matchRetour) {
+        matchs.push(m.matchRetour);
+      }
+    }));
+  }
+  return matchs;
+}
