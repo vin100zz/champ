@@ -11,16 +11,18 @@ function Match(dom, ext, matchRetour)
   this.buteursExt = '';
   this.matchRetour = matchRetour;
   this.terrainNeutre = false;
-  this.sansButsExterieur = false; // confrontation aller-retour ou les buts a l'exterieur ne departagent pas
 }
 
-function Equipe(nom, niveau, flag, maillot, pays)
+// id : code FIFA d'une selection, identifiant d'un club ; pays : code FIFA
+function Equipe(id, nom, niveau, flag, maillot, pays, federation)
 {
+  this.id = id;
   this.nom = nom;
   this.niveau = niveau;
   this.flag = flag;
   this.maillot = maillot;
   this.pays = pays;
+  this.federation = federation;
 }
 
 function StatsEquipe(equipe)
@@ -37,7 +39,7 @@ class Groupe {
   // journees : calendrier deja tire au sort ; sinon toutes les equipes se rencontrent
   constructor(equipes, allerRetour, journees) {
     this.statsEquipes = {};
-    equipes.forEach(e => this.statsEquipes[e.nom] = new StatsEquipe(e));
+    equipes.forEach(e => this.statsEquipes[e.id] = new StatsEquipe(e));
 
     this.computeClassement();
 
@@ -66,9 +68,9 @@ class Groupe {
   }
 }
 
-// un championnat (competition.equipes) n'a pas de phase finale
+// un championnat n'a pas de phase finale
 function aPhaseFinale(competition) {
-  return !competition.equipes;
+  return competition.format != 'championnat';
 }
 
 // Phase finale
@@ -81,46 +83,36 @@ function tourTermine(round) {
   return round.every(estJoue);
 }
 
-// equipe qualifiee d'une confrontation (aller-retour : cumul, puis buts a l'exterieur
-// sauf sansButsExterieur, puis tirs au but)
+// equipe qualifiee d'une confrontation (aller-retour : cumul des deux matchs), aux tirs au but en cas d'egalite
 function qualifie(match) {
   if (!estJoue(match)) {
     return null;
   }
   var r = match.matchRetour;
-  if (r) {
-    var poidsExterieur = match.sansButsExterieur ? 0 : 1;
-    var buts1 = 1000*(match.butsDom + r.butsExt) + poidsExterieur*r.butsExt;
-    var buts2 = 1000*(match.butsExt + r.butsDom) + poidsExterieur*match.butsExt;
-    return buts1 == buts2 ? r.equipeTab : (buts1 > buts2 ? match.dom : match.ext);
-  }
-  return match.butsDom == match.butsExt ? match.equipeTab : (match.butsDom > match.butsExt ? match.dom : match.ext);
+  var butsDom = match.butsDom + (r ? r.butsExt : 0);
+  var butsExt = match.butsExt + (r ? r.butsDom : 0);
+  return butsDom == butsExt ? (r || match).equipeTab : (butsDom > butsExt ? match.dom : match.ext);
 }
 
 // la confrontation s'est-elle jouee aux tirs au but ?
 function auxTab(match) {
-  if (!estJoue(match)) {
-    return false;
-  }
   var r = match.matchRetour;
-  if (!r) {
-    return match.butsDom == match.butsExt;
-  }
-  return match.butsDom + r.butsExt == match.butsExt + r.butsDom && (match.sansButsExterieur || r.butsExt == match.butsExt);
+  return estJoue(match) && match.butsDom + (r ? r.butsExt : 0) == match.butsExt + (r ? r.butsDom : 0);
 }
 
 // exempts : equipes qui entrent au deuxieme tour ; le premier est alors un tour de barrages,
 // dont le vainqueur du match i affronte exempts[i].
-// En aller-retour, la deuxieme equipe de chaque paire recoit au match retour.
+// La deuxieme equipe de chaque paire recoit au match retour, ou au match unique.
+// La finale se joue toujours en un match, sur terrain neutre.
 function Coupe(equipes, competition, exempts) {
   this.computeMatches = function (equipes) {
     var matches = [];
     for (let i=0; i<equipes.length; i=i+2) {
-      var finaleUnique = competition.finaleUnique && equipes.length == 2;
-      var matchRetour = competition.allerRetour && !finaleUnique ? new Match(equipes[i+1], equipes[i]) : null;
-      var match = new Match(equipes[i], equipes[i+1], matchRetour);
-      match.terrainNeutre = !!finaleUnique;
-      match.sansButsExterieur = !!competition.sansButsExterieur;
+      var finale = equipes.length == 2;
+      var match = competition.allerRetour && !finale
+        ? new Match(equipes[i], equipes[i+1], new Match(equipes[i+1], equipes[i]))
+        : new Match(equipes[i+1], equipes[i]);
+      match.terrainNeutre = finale || (!competition.allerRetour && competition.coupeTerrainNeutre);
       matches.push(match);
     }
     return matches;
@@ -150,7 +142,7 @@ function Coupe(equipes, competition, exempts) {
 
 // Tableau final apres la phase de ligue : les 8 premiers en huitiemes, du 9e au 24e en barrages.
 // Comme a l'UEFA, les equipes vont par paires (1-2, 3-4... 23-24) tirees au sort entre les deux moities du
-// tableau : 1 et 2 ne peuvent se retrouver qu'en finale. La mieux classee recoit au match retour.
+// tableau : 1 et 2 ne peuvent se retrouver qu'en finale. La mieux classee recoit au match retour, ou au match unique.
 function tableauApresLigue(classement, competition) {
   var barragistes = [];
   var exempts = [];
@@ -172,12 +164,9 @@ function tableauApresLigue(classement, competition) {
 }
 
 // Tableau final apres les groupes : 1er A - 2e B, 1er C - 2e D... dans une moitie, 1er B - 2e A... dans l'autre.
-// En aller-retour, le premier du groupe recoit au match retour.
+// Le premier du groupe recoit au match retour, ou au match unique.
 function tableauApresGroupes(groupes, competition) {
-  var affiche = (premier, deuxieme) => {
-    var equipes = [groupes[premier].classement[0].equipe, groupes[deuxieme].classement[1].equipe];
-    return competition.allerRetour ? equipes.reverse() : equipes;
-  };
+  var affiche = (premier, deuxieme) => [groupes[deuxieme].classement[1].equipe, groupes[premier].classement[0].equipe];
 
   var haut = [];
   var bas = [];
@@ -188,33 +177,139 @@ function tableauApresGroupes(groupes, competition) {
   return new Coupe(haut.concat(bas).flat(), competition);
 }
 
-function tirageAuSort(competition) {
-  if (competition.equipes) {
-    return [new Groupe(competition.equipes, competition.allerRetour)];
-  }
-
-  // copie des pots : on peut refaire un tirage sans vider les donnees
-  var pots = competition.pots.map(pot => pot.slice());
-
-  if (competition.phaseDeLigue) {
-    return [new Groupe(pots.flat(), false, tirerPhaseDeLigue(pots))];
-  }
-
-  return reessayer(() => tirerGroupes(pots)).map(equipes => new Groupe(equipes, competition.allerRetour));
+// Chapeaux d'une competition, equipes triees par niveau : une equipe par groupe et par chapeau (le dernier
+// peut etre incomplet), 4 chapeaux de 9 en ligue ; null si le format n'en a pas.
+function chapeaux(equipes, competition) {
+  var taille = {groupes: competition.nbGroupes, ligue: equipes.length / 4}[competition.format];
+  return taille ? Array.from({length: Math.ceil(equipes.length / taille)}, (_, i) => equipes.slice(i*taille, (i+1)*taille)) : null;
 }
 
-// Une equipe de chaque pot par groupe. Rend null si deux clubs du meme pays sont ensemble : on refait
-// alors tout le tirage (une soixantaine d'essais en moyenne), ce qui garde les tirages permis equiprobables.
+// Groupes d'une competition (un seul pour un championnat ou une ligue), a partir de ses equipes triees par niveau
+function tirageAuSort(equipes, competition) {
+  if (competition.format == 'championnat') {
+    return [new Groupe(equipes, competition.groupesAllerRetour)];
+  }
+  var pots = chapeaux(equipes, competition);
+  return competition.format == 'ligue'
+    ? [new Groupe(equipes, false, tirerPhaseDeLigue(pots))]
+    : tirerGroupes(pots).map(groupe => new Groupe(groupe, competition.groupesAllerRetour));
+}
+
+// Confrontations a eviter : entre clubs du meme pays d'abord, puis entre equipes de la meme federation
+const MEME_PAYS = 8;
+const MEME_FEDERATION = 1;
+
+function conflit(e1, e2) {
+  return (e1.pays == e2.pays ? MEME_PAYS : 0) + (e1.federation == e2.federation ? MEME_FEDERATION : 0);
+}
+
+function conflits(equipes) {
+  let total = 0;
+  equipes.forEach((e1, i) => equipes.slice(i+1).forEach(e2 => total += conflit(e1, e2)));
+  return total;
+}
+
+// Conflits inevitables quand on repartit les equipes en nbGroupes : ceux d'une repartition egale
+function conflitsInevitables(equipes, nbGroupes) {
+  const paires = champ => {
+    const effectifs = {};
+    equipes.forEach(e => effectifs[e[champ]] = (effectifs[e[champ]] || 0) + 1);
+    return Object.values(effectifs).reduce((total, n) => {
+      const base = Math.floor(n / nbGroupes);
+      const reste = n % nbGroupes;
+      return total + reste * base * (base+1) / 2 + (nbGroupes-reste) * base * (base-1) / 2;
+    }, 0);
+  };
+  return MEME_PAYS * paires('pays') + MEME_FEDERATION * paires('federation');
+}
+
+// Une equipe de chaque pot par groupe. On refait tout le tirage tant qu'il y a des conflits evitables, ce qui
+// garde les tirages permis equiprobables. S'ils sont trop rares, on part du meilleur tirage obtenu et on
+// echange des equipes d'un meme pot.
+const ESSAIS_GROUPES = 1000;
+
 function tirerGroupes(pots) {
-  pots.forEach(shuffle);
-  const groupes = pots[0].map((_, i) => pots.map(pot => pot[i]));
-  return groupes.some(memePays) ? null : groupes;
+  const nbGroupes = pots[0].length;
+  const objectif = conflitsInevitables(pots.flat(), nbGroupes);
+  let meilleur = null;
+  let minimum = Infinity;
+  for (let essai=0; essai<ESSAIS_GROUPES && minimum>objectif; ++essai) {
+    const groupes = pots[0].map(() => []);
+    pots.forEach(pot => {
+      // pot incomplet : les groupes sans equipe sont tires au sort aussi
+      const places = groupes.map((_, i) => pot[i] || null);
+      shuffle(places);
+      places.forEach((equipe, i) => groupes[i].push(equipe));
+    });
+    const total = coutGroupes(groupes);
+    if (total < minimum) {
+      minimum = total;
+      meilleur = groupes;
+    }
+  }
+  for (let essai=0; essai<20*ESSAIS_GROUPES && minimum>objectif; ++essai) {
+    const pot = Math.floor(Math.random() * pots.length);
+    const g1 = meilleur[Math.floor(Math.random() * nbGroupes)];
+    const g2 = meilleur[Math.floor(Math.random() * nbGroupes)];
+    const avant = coutGroupes([g1, g2]);
+    [g1[pot], g2[pot]] = [g2[pot], g1[pot]];
+    const ecart = coutGroupes([g1, g2]) - avant;
+    if (g1 == g2 || ecart > 0) {
+      [g1[pot], g2[pot]] = [g2[pot], g1[pot]];
+    } else {
+      minimum += ecart;
+    }
+  }
+  return meilleur.map(groupe => groupe.filter(e => e));
 }
 
-// les selections nationales n'ont pas de pays renseigne : elles ne sont pas concernees
-function memePays(equipes) {
-  const pays = equipes.map(e => e.pays).filter(p => p);
-  return new Set(pays).size < pays.length;
+function coutGroupes(groupes) {
+  return groupes.reduce((total, groupe) => total + conflits(groupe.filter(e => e)), 0);
+}
+
+// Tableau d'une coupe, equipes triees par niveau. Comme au tennis, 1 et 2 ne peuvent se retrouver qu'en finale,
+// les 4 premieres qu'en demi-finale, etc. ; au sein de chaque rang (3-4, 5-8, 9-16...) les places sont tirees au
+// sort, puis echangees tant que cela eloigne les equipes du meme pays ou de la meme federation.
+function tirerTableau(equipes, competition) {
+  const nb = equipes.length;
+  let ordre = [0];
+  while (ordre.length < nb) {
+    ordre = ordre.flatMap(rang => [2*ordre.length-1-rang, rang]);
+  }
+  // places de chaque rang
+  const rangs = [];
+  for (let debut=0, fin=1; debut<nb; debut=fin, fin=2*fin) {
+    rangs.push(ordre.map((rang, place) => rang >= debut && rang < fin ? place : -1).filter(place => place >= 0));
+  }
+
+  const tableau = [];
+  let i = 0;
+  rangs.forEach(places => {
+    const tirees = places.slice();
+    shuffle(tirees);
+    tirees.forEach(place => tableau[place] = equipes[i++]);
+  });
+
+  // un conflit au premier tour pese 4 fois plus qu'au deuxieme, 16 fois plus qu'au troisieme...
+  const cout = place => tableau.reduce((total, equipe, autre) =>
+    autre == place ? total : total + conflit(equipe, tableau[place]) / Math.pow(4, 31 - Math.clz32(autre ^ place)), 0);
+  const echangeables = rangs.filter(places => places.length > 1);
+  if (new Set(equipes.map(e => e.pays)).size > 1) {
+    for (let essai=0; essai<30*nb; ++essai) {
+      const place = Math.floor(Math.random() * nb);
+      const places = echangeables.find(r => r.includes(place));
+      if (!places) {
+        continue;
+      }
+      const autre = places[Math.floor(Math.random() * places.length)];
+      const avant = cout(place) + cout(autre);
+      [tableau[place], tableau[autre]] = [tableau[autre], tableau[place]];
+      if (cout(place) + cout(autre) > avant) {
+        [tableau[place], tableau[autre]] = [tableau[autre], tableau[place]];
+      }
+    }
+  }
+  return new Coupe(tableau, competition);
 }
 
 function shuffle(array) {
@@ -228,6 +323,9 @@ function shuffle(array) {
 function computeJournees(equipes, allerRetour) {
 
   shuffle(equipes);
+  if (equipes.length % 2) {
+    equipes.push(null); // l'adversaire de null est exempt
+  }
 
   let journees = [];
 
@@ -237,7 +335,9 @@ function computeJournees(equipes, allerRetour) {
     while (j<equipes.length/2) {
       let equipe1 = equipes[j];
       let equipe2 = equipes[equipes.length-j-1];
-      matches.push(new Match(i%2 ? equipe1 : equipe2, i%2 ? equipe2 : equipe1));
+      if (equipe1 && equipe2) {
+        matches.push(new Match(i%2 ? equipe1 : equipe2, i%2 ? equipe2 : equipe1));
+      }
       ++j;
     }
     shuffle(matches);
@@ -258,44 +358,41 @@ function computeJournees(equipes, allerRetour) {
 }
 
 // Phase de ligue : chaque equipe joue 8 matchs, contre 2 equipes de chaque pot, une a domicile et une
-// a l'exterieur. Jamais contre un club de son pays, et au plus 2 clubs d'un meme pays etranger.
+// a l'exterieur. Autant que possible, jamais contre un club de son pays et au plus 2 clubs d'un meme pays
+// etranger ; a choix egal, plutot contre une autre federation.
 
 const MAX_MEME_PAYS = 2;
+const ESSAIS_STRICTS = 1500; // tirages essayes avant de renoncer a une regle
 
 // Les tirages ci-dessous avancent au hasard et peuvent se bloquer (ils rendent alors null) :
 // on recommence, un tirage complet prend quelques millisecondes.
-function reessayer(tirage) {
-  let resultat = null;
-  while (!resultat) {
-    resultat = tirage();
-  }
-  return resultat;
-}
-
 function tirerPhaseDeLigue(pots) {
-  return reessayer(() => {
-    const matchs = reessayer(() => tirerAffiches(pots));
+  // 8 adversaires, 2 par pays au plus : il faut au moins 4 pays en plus du sien
+  const strict = new Set(pots.flat().map(e => e.pays)).size > 4;
+  for (let tirage=0; ; ++tirage) {
+    const matchs = tirerAffiches(pots,
+      strict && tirage < 2*ESSAIS_STRICTS, strict && tirage < ESSAIS_STRICTS);
     // certaines listes de matchs ne tiennent pas en 8 journees : on en tire une autre apres quelques essais
-    for (let essai=0; essai<20; ++essai) {
+    for (let essai=0; matchs && essai<20; ++essai) {
       const journees = repartirEnJournees(matchs, 2*pots.length);
       if (journees) {
         shuffle(journees);
         return journees;
       }
     }
-    return null;
-  });
+  }
 }
 
 // liste des matchs : pour chaque couple de pots, chaque equipe du premier recoit une equipe du second
-function tirerAffiches(pots) {
+// eviterPays : jamais contre un club de son pays ; limiterPays : au plus 2 clubs d'un meme pays
+function tirerAffiches(pots, eviterPays, limiterPays) {
   const matchs = [];
   const adversaires = new Map(pots.flat().map(e => [e, []]));
 
-  const possible = (dom, ext) => dom != ext && dom.pays != ext.pays
-    && !adversaires.get(dom).includes(ext)
-    && adversaires.get(dom).filter(e => e.pays == ext.pays).length < MAX_MEME_PAYS
+  const sousLaLimite = (dom, ext) => adversaires.get(dom).filter(e => e.pays == ext.pays).length < MAX_MEME_PAYS
     && adversaires.get(ext).filter(e => e.pays == dom.pays).length < MAX_MEME_PAYS;
+  const possible = (dom, ext) => dom != ext && !adversaires.get(dom).includes(ext) 
+    && (!eviterPays || dom.pays != ext.pays) && (!limiterPays || sousLaLimite(dom, ext));
 
   for (const potDom of pots) {
     for (const potExt of pots) {
@@ -306,7 +403,9 @@ function tirerAffiches(pots) {
         if (!choix.length) {
           return null;
         }
-        const ext = choix[Math.floor(Math.random() * choix.length)];
+        const minimum = Math.min(...choix.map(e => conflit(dom, e)));
+        const preferes = choix.filter(e => conflit(dom, e) == minimum);
+        const ext = preferes[Math.floor(Math.random() * preferes.length)];
         aRecevoir.splice(aRecevoir.indexOf(dom), 1);
         visiteurs.splice(visiteurs.indexOf(ext), 1);
         adversaires.get(dom).push(ext);
@@ -361,10 +460,10 @@ function plusContraint(elements, choixDe) {
   return meilleurs[Math.floor(Math.random() * meilleurs.length)];
 }
 
-// matchs des groupes puis de la phase finale (coupe : null si elle n'a pas commence)
+// matchs des groupes puis de la phase finale (null pour ce qui n'existe pas ou n'a pas commence)
 function tousLesMatchs(groupes, coupe) {
   var matchs = [];
-  groupes.forEach(g => g.journees.forEach(j => matchs.push(...j)));
+  (groupes || []).forEach(g => g.journees.forEach(j => matchs.push(...j)));
   if (coupe) {
     coupe.rounds.forEach(round => round.forEach(m => {
       matchs.push(m);

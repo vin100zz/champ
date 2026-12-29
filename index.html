@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="css/app.css">
   <script defer src="js/score.js"></script>
   <script defer src="js/tournoi.js"></script>
-  <script defer src="js/competitions.js"></script>
+  <script defer src="js/equipes.js"></script>
+  <script defer src="js/generateur.js"></script>
   <script defer src="js/joueurs.js"></script>
   <script defer src="js/buteurs.js"></script>
   <script defer src="js/sauvegarde.js"></script>
@@ -52,21 +53,9 @@
 
 <body>
 
-<!-- Un ecran par section, une seule visible a la fois (js/app.js) -->
-
-<!-- Choix de la competition -->
-<section id="competition" class="vue" hidden>
-  <header class="entete"><h1>Compétition</h1></header>
-  <div class="competitions">
-    <button data-action="startCompetition" data-cle="worldCup" class="competition-choice worldcup">Coupe du Monde</button>
-    <button data-action="startCompetition" data-cle="euro" class="competition-choice euro">Euro</button>
-    <button data-action="startCompetition" data-cle="c1Ligue" class="competition-choice c1">Ligue des Champions <small>Nouvelle formule : poule unique de 36</small></button>
-    <button data-action="startCompetition" data-cle="c1" class="competition-choice c1">Ligue des Champions <small>Ancienne formule : 8 groupes de 4</small></button>
-    <button data-action="startCompetition" data-cle="ligue1" class="competition-choice ligue1">Ligue 1</button>
-  </div>
-</section>
-
-<!-- Ecrans remplis par js/vues.js -->
+<!-- Un ecran par section, une seule visible a la fois (js/app.js), remplie par js/vues.js -->
+<section id="competition" class="vue" hidden></section>
+<section id="equipes" class="vue" hidden></section>
 <section id="groupe" class="vue" hidden></section>
 <section id="coupe" class="vue" hidden></section>
 <section id="buteurs" class="vue" hidden></section>

@@ -11,7 +11,7 @@ var EFFET_NIVEAU = 6;
 
 // "Olise, Mbappé (2)" ; vide si l'equipe ne marque pas ou n'a pas de joueurs connus
 function tirerButeurs(equipe, nbButs) {
-  var joueurs = JOUEURS[equipe.nom];
+  var joueurs = JOUEURS[equipe.id];
   if (!nbButs || !joueurs || !joueurs.length) {
     return '';
   }
@@ -53,7 +53,7 @@ function bilanButeurs(matchs) {
     }
     texte.split(', ').forEach(t => {
       var [, nom, nb] = t.match(/^(.*?)(?: \((\d+)\))?$/); // "Mbappé (2)"
-      var cle = equipe.nom + '|' + nom;
+      var cle = equipe.id + '|' + nom;
       buteurs[cle] = buteurs[cle] || {nom: nom, equipe: equipe, buts: 0};
       buteurs[cle].buts += Number(nb || 1);
     });
