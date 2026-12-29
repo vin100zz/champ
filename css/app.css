@@ -61,8 +61,11 @@ button:focus-visible {
   }
 }
 
-/* En-tete */
+/* En-tete, toujours visible */
 .entete {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -299,6 +302,15 @@ select.option:focus-visible {
   border: 2px solid #4D4D70;
   border-radius: 50%;
   background: #62D17E;
+}
+
+/* fixes sous l'en-tete (56px), sauf sur un ecran trop bas */
+@media (min-height: 520px) {
+  .onglets {
+    position: sticky;
+    top: 56px;
+    z-index: 2;
+  }
 }
 
 /* Classement */
