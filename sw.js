@@ -29,6 +29,7 @@ const FICHIERS = [
   'js/competitions.js',
   'js/joueurs.js',
   'js/buteurs.js',
+  'js/sauvegarde.js',
   'js/controllers.js',
   'lib/angular.min.js',
   'lib/freakflags.css',

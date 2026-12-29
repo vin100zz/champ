@@ -12,18 +12,18 @@ function MainCtrl($scope) {
     window.scrollTo(0, 0);
   }
 
-  history.replaceState({vue: 'competition'}, '', location.pathname + location.search);
+  // ecran d'une entree d'historique, s'il est encore affichable
+  function vueDe(etat) {
+    var vue = etat && etat.vue;
+    if (!$scope.competition || !vue) {
+      return 'competition';
+    }
+    return vue == 'coupe' && !$scope.coupe ? 'groupe' : vue;
+  }
 
   window.addEventListener('popstate', function (event) {
     $scope.$apply(function () {
-      var vue = event.state && event.state.vue;
-      if (!$scope.competition || !vue) {
-        vue = 'competition';
-      }
-      if (vue == 'coupe' && !$scope.coupe) {
-        vue = 'groupe';
-      }
-      $scope.currentView = vue;
+      $scope.currentView = vueDe(event.state);
     });
     window.scrollTo(0, 0);
   });
@@ -38,6 +38,7 @@ function MainCtrl($scope) {
 
   // competition
   $scope.startCompetition = function (cle) {
+    $scope.cle = cle;
     $scope.competition = COMPETITIONS[cle];
     $scope.groupes = tirageAuSort($scope.competition);
     $scope.coupe = null;
@@ -181,4 +182,37 @@ function MainCtrl($scope) {
   $scope.tab = function (confrontation, equipe) {
     return auxTab(confrontation) && qualifie(confrontation) == equipe;
   }
+
+  // Page rafraichie : on reprend la competition et l'ecran affiche (le navigateur a garde
+  // l'historique, donc le retour marche toujours).
+  var partie = lireSauvegarde();
+  if (partie) {
+    $scope.cle = partie.cle;
+    $scope.competition = COMPETITIONS[partie.cle];
+    $scope.groupes = partie.groupes;
+    $scope.coupe = partie.coupe;
+    $scope.allerAuGroupe(partie.currentGroupeIndex);
+  }
+  $scope.currentView = vueDe(history.state);
+  if ($scope.currentView == 'competition') {
+    history.replaceState({vue: 'competition'}, '', location.pathname + location.search);
+  }
+
+  // on enregistre quand la page est quittee ou passe en arriere-plan
+  function enregistrer() {
+    if ($scope.competition) {
+      sauvegarder({
+        cle: $scope.cle,
+        groupes: $scope.groupes,
+        currentGroupeIndex: $scope.currentGroupeIndex,
+        coupe: $scope.coupe
+      });
+    }
+  }
+  window.addEventListener('pagehide', enregistrer);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState == 'hidden') {
+      enregistrer();
+    }
+  });
 }
