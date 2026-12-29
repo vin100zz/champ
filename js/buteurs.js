@@ -42,7 +42,7 @@ function tirerButeurs(equipe, nbButs) {
 
 // Classement des buteurs d'une liste de matchs :
 // {matchs: joues, buts: marques, classement: [{nom, equipe, buts, rang, exAequo}]}
-// exAequo : meme rang que le joueur precedent. Les homonymes d'une meme equipe sont confondus.
+// exAequo : meme rang que le joueur precedent.
 function bilanButeurs(matchs) {
   var joues = matchs.filter(m => m.butsDom != null);
   var buteurs = {};
