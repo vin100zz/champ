@@ -120,14 +120,19 @@ function vueReglages(etat) {
     ${valeurs.map(v => vueOption(v, {[cle]: v}, r[cle] == v, si(!possible(v), 'disabled'))).join('')}
   </div>`;
 
-  return `<header class="entete modeles">
-    <h1 class="invisible">Nouvelle compétition</h1>
-    ${Object.keys(MODELES).map(m => `<button data-action="choisirModele" data-modele="${m}" class="modele"
-      aria-pressed="${r.modele == m}" aria-label="${MODELES[m].nom}"><img src="img/${m}.png" alt="" width="40" height="40"></button>`).join('')}
-  </header>
+  return `<header class="entete"><h1>Nouvelle compétition</h1></header>
 
   <div class="contenu reglages">
     <div class="bloc">
+      <h2>Modèle</h2>
+      <div class="modeles">
+        ${Object.keys(MODELES).map(m => `<button data-action="choisirModele" data-modele="${m}" class="modele"
+      aria-pressed="${r.modele == m}" aria-label="${MODELES[m].nom}"><img src="img/${m}.png" alt="" width="40" height="40"></button>`).join('')}
+      </div>
+    </div>
+
+    <div class="bloc">
+      <h2>Équipes</h2>
       <div class="options deux">
         ${vueOption('Clubs', {type: 'clubs'}, clubs)}
         ${vueOption('Sélections', {type: 'selections', pays: null}, !clubs)}
@@ -143,6 +148,7 @@ function vueReglages(etat) {
     </div>
 
     <div class="bloc">
+      <h2>Format</h2>
       <div class="options deux" role="group" aria-label="Format">
         ${Object.keys(SCHEMAS).map(f => vueOption(
           `<svg viewBox="0 0 56 36" width="56" height="36" aria-hidden="true">${SCHEMAS[f]}</svg>${NOMS_FORMATS[f]}`,
@@ -165,10 +171,13 @@ function vueReglages(etat) {
       </div>
     </div>
 
-    <div class="bloc temperature">
-      ${ICONE_FROID}
-      <input type="range" min="0" max="${TEMPERATURE_MAX}" data-reglage="temperature" data-valeur="${r.temperature}" aria-label="Température">
-      ${ICONE_CHAUD}
+    <div class="bloc">
+      <h2>Température</h2>
+      <div class="temperature">
+        ${ICONE_FROID}
+        <input type="range" min="0" max="${TEMPERATURE_MAX}" data-reglage="temperature" data-valeur="${r.temperature}" aria-label="Température">
+        ${ICONE_CHAUD}
+      </div>
     </div>
   </div>
 
