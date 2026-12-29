@@ -1,7 +1,8 @@
-// Les compétitions et leurs équipes : niveau (force), drapeau ou maillot.
+// Les compétitions et leurs équipes : niveau (force), drapeau ou maillot, pays pour les clubs européens.
 // C'est ici qu'on ajuste les équipes et les niveaux.
 
 let COMPETITIONS = {
+  // ancienne formule : 8 groupes de 4
   c1: {
     nom: "Ligue des Champions",
     titreChampion: "Vainqueur de la Ligue des Champions",
@@ -9,41 +10,41 @@ let COMPETITIONS = {
     // clubs de la phase de ligue 2026-27, sans AEK Athenes, Slavia Prague, Sabah et Slovan Bratislava (32 places)
     pots: [
       [
-        new Equipe("Paris SG", 10, null, generateMaillot(90, 'blue', 30, 'white', 35, 'red', 65, 'white', 70, 'blue', 100)),
-        new Equipe("Real Madrid", 9, null, generateMaillot(0, 'white', 100)),
-        new Equipe("Bayern", 9, null, generateMaillot(0, 'red', 100)),
-        new Equipe("Barcelone", 9, null, generateStripeMaillot('#004D98', '#A50044')),
-        new Equipe("Arsenal", 9, null, generateMaillot(90, 'white', 20, '#DB0007', 80, 'white', 100)),
-        new Equipe("Liverpool", 8, null, generateMaillot(0, 'red', 100)),
-        new Equipe("Man City", 8, null, generateMaillot(0, 'lightblue', 100)),
-        new Equipe("Inter Milan", 8, null, generateStripeMaillot('blue', 'black'))
+        new Equipe("Paris SG", 10, null, generateMaillot(90, 'blue', 30, 'white', 35, 'red', 65, 'white', 70, 'blue', 100), 'FR'),
+        new Equipe("Real Madrid", 9, null, generateMaillot(0, 'white', 100), 'ES'),
+        new Equipe("Bayern", 9, null, generateMaillot(0, 'red', 100), 'DE'),
+        new Equipe("Barcelone", 9, null, generateStripeMaillot('#004D98', '#A50044'), 'ES'),
+        new Equipe("Arsenal", 9, null, generateMaillot(90, 'white', 20, '#DB0007', 80, 'white', 100), 'GB'),
+        new Equipe("Liverpool", 8, null, generateMaillot(0, 'red', 100), 'GB'),
+        new Equipe("Man City", 8, null, generateMaillot(0, 'lightblue', 100), 'GB'),
+        new Equipe("Inter Milan", 8, null, generateStripeMaillot('blue', 'black'), 'IT')
       ], [
-        new Equipe("Atletico", 7, null, generateStripeMaillot('white', 'red')),
-        new Equipe("Bor. Dortmund", 7, null, generateStripeMaillot('yellow', 'black')),
-        new Equipe("Naples", 7, null, generateMaillot(0, '#12A0D7', 100)),
-        new Equipe("Man United", 6, null, generateMaillot(0, '#DA291C', 100)),
-        new Equipe("Aston Villa", 6, null, generateMaillot(90, '#95BFE5', 20, '#670E36', 80, '#95BFE5', 100)),
-        new Equipe("Sporting", 6, null, generateStripeMaillotHorizontal('#008057', 'white')),
-        new Equipe("RB Leipzig", 6, null, generateMaillot(0, 'white', 100)),
-        new Equipe("Côme", 6, null, generateMaillot(0, '#1E4FA0', 100))
+        new Equipe("Atletico", 7, null, generateStripeMaillot('white', 'red'), 'ES'),
+        new Equipe("Bor. Dortmund", 7, null, generateStripeMaillot('yellow', 'black'), 'DE'),
+        new Equipe("Naples", 7, null, generateMaillot(0, '#12A0D7', 100), 'IT'),
+        new Equipe("Man United", 6, null, generateMaillot(0, '#DA291C', 100), 'GB'),
+        new Equipe("Aston Villa", 6, null, generateMaillot(90, '#95BFE5', 20, '#670E36', 80, '#95BFE5', 100), 'GB'),
+        new Equipe("Sporting", 6, null, generateStripeMaillotHorizontal('#008057', 'white'), 'PT'),
+        new Equipe("RB Leipzig", 6, null, generateMaillot(0, 'white', 100), 'DE'),
+        new Equipe("Côme", 6, null, generateMaillot(0, '#1E4FA0', 100), 'IT')
       ], [
-        new Equipe("Porto", 5, null, generateStripeMaillot('white', 'blue')),
-        new Equipe("Villarreal", 5, null, generateMaillot(0, '#FFE667', 100)),
-        new Equipe("Betis Séville", 5, null, generateStripeMaillot('#0BB363', 'white')),
-        new Equipe("AS Rome", 5, null, generateMaillot(0, '#8E1F2F', 100)),
-        new Equipe("Stuttgart", 5, null, generateMaillot(0, 'white', 40, '#E32219', 60, 'white', 100)),
-        new Equipe("Lille", 5, null, generateMaillot(0, 'red', 100)),
-        new Equipe("Galatasaray", 5, null, generateMaillot(90, '#FDB912', 50, '#A90432', 100)),
-        new Equipe("Fenerbahçe", 4, null, generateStripeMaillot('#FFED00', '#163962'))
+        new Equipe("Porto", 5, null, generateStripeMaillot('white', 'blue'), 'PT'),
+        new Equipe("Villarreal", 5, null, generateMaillot(0, '#FFE667', 100), 'ES'),
+        new Equipe("Betis Séville", 5, null, generateStripeMaillot('#0BB363', 'white'), 'ES'),
+        new Equipe("AS Rome", 5, null, generateMaillot(0, '#8E1F2F', 100), 'IT'),
+        new Equipe("Stuttgart", 5, null, generateMaillot(0, 'white', 40, '#E32219', 60, 'white', 100), 'DE'),
+        new Equipe("Lille", 5, null, generateMaillot(0, 'red', 100), 'FR'),
+        new Equipe("Galatasaray", 5, null, generateMaillot(90, '#FDB912', 50, '#A90432', 100), 'TR'),
+        new Equipe("Fenerbahçe", 4, null, generateStripeMaillot('#FFED00', '#163962'), 'TR')
       ], [
-        new Equipe("PSV", 4, null, generateStripeMaillot('#ED1C24', 'white')),
-        new Equipe("Lens", 4, null, generateMaillot(90, '#E2001A', 20, '#FFE600', 80, '#E2001A', 100)),
-        new Equipe("Club Bruges", 4, null, generateStripeMaillot('blue', 'black')),
-        new Equipe("Shakhtar", 3, null, generateStripeMaillot('orange', 'black')),
-        new Equipe("Feyenoord", 3, null, generateMaillot(90, '#E30613', 50, 'white', 100)),
-        new Equipe("Bodø/Glimt", 3, null, generateMaillot(0, '#FFE600', 100)),
-        new Equipe("LASK", 2, null, generateStripeMaillot('black', 'white')),
-        new Equipe("Viking", 2, null, generateMaillot(0, '#1A2B5F', 100))
+        new Equipe("PSV", 4, null, generateStripeMaillot('#ED1C24', 'white'), 'NL'),
+        new Equipe("Lens", 4, null, generateMaillot(90, '#E2001A', 20, '#FFE600', 80, '#E2001A', 100), 'FR'),
+        new Equipe("Club Bruges", 4, null, generateStripeMaillot('blue', 'black'), 'BE'),
+        new Equipe("Shakhtar", 3, null, generateStripeMaillot('orange', 'black'), 'UA'),
+        new Equipe("Feyenoord", 3, null, generateMaillot(90, '#E30613', 50, 'white', 100), 'NL'),
+        new Equipe("Bodø/Glimt", 3, null, generateMaillot(0, '#FFE600', 100), 'NO'),
+        new Equipe("LASK", 2, null, generateStripeMaillot('black', 'white'), 'AT'),
+        new Equipe("Viking", 2, null, generateMaillot(0, '#1A2B5F', 100), 'NO')
       ]
     ]
   },
@@ -188,6 +189,29 @@ let COMPETITIONS = {
     ]
   }
 };
+
+// Nouvelle formule de la Ligue des Champions : poule unique de 36 clubs en 8 journées, barrages, tableau final.
+// Les 32 clubs de l'ancienne formule et les 4 qui n'y tenaient pas, répartis par niveau en 4 chapeaux de 9.
+COMPETITIONS.c1Ligue = {
+  nom: "Ligue des Champions",
+  titreChampion: "Vainqueur de la Ligue des Champions",
+  allerRetour: true,
+  finaleUnique: true,       // finale en un seul match, sur terrain neutre
+  sansButsExterieur: true,  // à égalité sur les deux matchs : tirs au but
+  phaseDeLigue: true,
+  pots: repartirEnPots(COMPETITIONS.c1.pots.flat().concat([
+    new Equipe("AEK Athènes", 3, null, generateMaillot(0, '#F8D808', 100), 'GR'),
+    new Equipe("Slavia Prague", 3, null, generateMaillot(90, '#E00000', 50, 'white', 100), 'CZ'),
+    new Equipe("Slovan Bratislava", 2, null, generateMaillot(0, '#70B8F0', 100), 'SK'),
+    new Equipe("Sabah", 1, null, generateStripeMaillot('black', '#F870B8'), 'AZ')
+  ]), 4)
+};
+
+function repartirEnPots(equipes, nbPots) {
+  var triees = equipes.slice().sort((e1, e2) => e2.niveau - e1.niveau);
+  var taille = triees.length / nbPots;
+  return Array.from({length: nbPots}, (_, i) => triees.slice(i*taille, (i+1)*taille));
+}
 
 function generateStripeMaillot(color1, color2) {
   return generateMaillot(90, color1, 19, color2, 41, color1, 59, color2, 81, color1, 100);

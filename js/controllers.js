@@ -60,8 +60,33 @@ function MainCtrl($scope) {
     return $scope.groupes ? $scope.groupes.filter(g => g.termine()).length : 0;
   }
 
+  $scope.aPhaseFinale = function () {
+    return !!$scope.competition && !$scope.competition.equipes;
+  }
+
+  // avancement affiche sur le bouton Phase finale : groupes termines, ou journees de la phase de ligue
+  $scope.avancement = function () {
+    if (!$scope.groupes) {
+      return '';
+    }
+    return $scope.competition.phaseDeLigue
+      ? $scope.currentGroupe.nbJourneesTerminees() + '/' + $scope.currentGroupe.journees.length
+      : $scope.nbGroupesTermines() + '/' + $scope.groupes.length;
+  }
+
+  // couleur du classement : qualifie directement, barragiste ou rien
+  $scope.classeRang = function (index) {
+    if (!$scope.aPhaseFinale()) {
+      return '';
+    }
+    if ($scope.competition.phaseDeLigue) {
+      return index < 8 ? 'qualifie' : (index < 24 ? 'barragiste' : '');
+    }
+    return index < 2 ? 'qualifie' : '';
+  }
+
   $scope.championLigue = function () {
-    if ($scope.groupes && $scope.groupes.length == 1 && $scope.groupesTermines()) {
+    if ($scope.groupes && !$scope.aPhaseFinale() && $scope.groupesTermines()) {
       return $scope.groupes[0].classement[0].equipe;
     }
     return null;
@@ -74,7 +99,7 @@ function MainCtrl($scope) {
 
     var dom = match.dom;
     var ext = match.ext;
-    var score = Score.get(dom, ext, $scope.competition);
+    var score = Score.get(dom, ext, $scope.competition.terrainNeutre || match.terrainNeutre);
 
     match.butsDom = score.dom;
     match.butsExt = score.ext;
@@ -111,6 +136,18 @@ function MainCtrl($scope) {
     groupe.journees.forEach(j => j.forEach(m => $scope.simulate(groupe, m)));
   }
 
+  // premiere journee pas encore terminee
+  $scope.prochaineJournee = function () {
+    return $scope.currentGroupe ? $scope.currentGroupe.journees.findIndex(j => j.some(m => m.butsDom == null)) : -1;
+  }
+
+  $scope.simulerJournee = function () {
+    var journee = $scope.currentGroupe.journees[$scope.prochaineJournee()];
+    if (journee) {
+      journee.forEach(m => $scope.simulate($scope.currentGroupe, m));
+    }
+  }
+
   $scope.simulerTout = function () {
     $scope.groupes.forEach(groupe => $scope.simulateAll(groupe));
   }
@@ -128,6 +165,9 @@ function MainCtrl($scope) {
   $scope.goToTableauFinal = function () {
     if (!$scope.groupesTermines()) {
       return;
+    }
+    if (!$scope.coupe && $scope.competition.phaseDeLigue) {
+      $scope.coupe = tableauApresLigue($scope.currentGroupe.classement, $scope.competition);
     }
     if (!$scope.coupe) {
       var nbQualified = $scope.groupes.length * 2;
@@ -165,6 +205,9 @@ function MainCtrl($scope) {
   }
 
   $scope.nomDuTour = function (round) {
+    if (round.barrages) {
+      return 'Barrages';
+    }
     return {16: 'Seizièmes de finale', 8: 'Huitièmes de finale', 4: 'Quarts de finale', 2: 'Demi-finales', 1: 'Finale'}[round.length];
   }
 
