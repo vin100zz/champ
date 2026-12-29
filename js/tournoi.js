@@ -56,9 +56,19 @@ class Groupe {
     return this.journees.filter(j => j.every(m => m.butsDom != null)).length;
   }
 
+  // premiere journee pas encore terminee (-1 si toutes le sont)
+  prochaineJournee() {
+    return this.journees.findIndex(j => j.some(m => m.butsDom == null));
+  }
+
   termine() {
     return this.journees.every(j => j.every(m => m.butsDom != null));
   }
+}
+
+// un championnat (competition.equipes) n'a pas de phase finale
+function aPhaseFinale(competition) {
+  return !competition.equipes;
 }
 
 // Phase finale

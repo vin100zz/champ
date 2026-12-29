@@ -8,12 +8,8 @@ var CLE_SAUVEGARDE = 'champ';
 
 function sauvegarder(partie) {
   try {
-    sessionStorage.setItem(CLE_SAUVEGARDE, JSON.stringify(partie, (cle, valeur) => {
-      if (cle.startsWith('$$')) {
-        return undefined; // identifiants internes d'Angular
-      }
-      return valeur instanceof Equipe ? {nomEquipe: valeur.nom} : valeur;
-    }));
+    sessionStorage.setItem(CLE_SAUVEGARDE, JSON.stringify(partie, (cle, valeur) =>
+      valeur instanceof Equipe ? {nomEquipe: valeur.nom} : valeur));
   } catch (e) {
     // stockage indisponible ou plein : on joue sans sauvegarde
   }
